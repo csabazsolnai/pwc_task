@@ -12,6 +12,7 @@ RiskCategory = Literal[
     "high_risk_annex_i",  # safety component of a regulated product
     "transparency",  # Article 50 duties only
     "minimal",
+    "insufficient_information",  # the description does not allow a decision
 ]
 
 

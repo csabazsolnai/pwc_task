@@ -140,3 +140,19 @@ Measured as a retrieval method (`aiact eval retrieval --subgraph`):
 | Latency per search | ~50 ms | ~0.5 s |
 
 The grader removes about 60% of the passages the answering model would read, keeps recall within one query (it dropped Article 57 for "What is an AI regulatory sandbox?", keeping the definition in Article 3 instead), and puts relevant results first. The cost is one LLM call per search. Kept on; `RAG_GRADER=none` switches it off, for an ablation and as a load-test lever. Known grader error: for "Can individuals complain to an authority?" it accepted Article 89(2) (complaints by downstream providers) as sufficient, so no retry happened.
+
+## 9. Tools: tables pinned to the corpus; a checklist classifier (M2)
+
+**`get_deadline` and `calculate_fine`** are code, not LLM calls: dates and arithmetic must be exact. Each table entry quotes the sentence of the Act it relies on, and a test checks every quote against the parsed corpus, so a mistyped date or amount fails the tests. Fine tiers follow Article 99(3)–(5); "whichever is higher" for undertakings, "whichever is lower" for SMEs (99(6), all tiers) and SMCs (99(6a), added by Regulation (EU) 2026/1744, tiers 4 and 5 only). Worked examples from the evaluation sets (e.g. 3% of EUR 2 billion = EUR 60 million; SME with EUR 20 million: EUR 600,000) are unit tests. Both tools return the text of their source provisions as evidence, fetched by reference.
+
+**`classify_risk`**: the LLM fills a factual checklist (Article 5 practice, Annex I product, Annex III area, Article 6(3) exception, profiling, Article 50 triggers) with Article 5(1), Article 6, Annex III and Article 50 in its prompt (~4,000 tokens); code applies the legal decision order. Development on eight hand-made descriptions:
+
+| Iteration | Correct categories | Problem found |
+|---|---|---|
+| `enough_information` as the first field | 0/8 | The model wrote "not enough information" as its first token, before reasoning, for every system |
+| Reasoning first, judgement last | — | Transparency given as a list: all five options ticked every time |
+| One field per transparency trigger; hedging overridden by concrete findings | 6/8 | Article 5 point mostly "a" (first option) |
+| Thinking mode on | (aborted) | 70+ s and ~5,000 tokens per call; one call exceeded 6,000 tokens |
+| Options named by meaning instead of letter | 6/8 | Prohibited recognised, but the specific point still unreliable; "interacts with people" ticked for nearly everything |
+
+**Decision:** keep the last version, thinking off (~3.5 s per call). Because the specific Article 5 point is unreliable, the tool's summary does not name it; the answering model gets the text of Article 5 instead. Known errors: fraud detection is classed as insufficient information (expected minimal); a CV-reformatting tool as transparency (expected minimal, because of the spurious "interacts with people"). Classification accuracy on the evaluation questions is measured end to end (risk-category column).

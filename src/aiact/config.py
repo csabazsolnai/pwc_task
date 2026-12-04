@@ -1,5 +1,6 @@
 """Runtime settings, read from environment variables or a .env file."""
 
+from datetime import date
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -30,6 +31,8 @@ class Settings(BaseSettings):
     retrieval_candidates: int = 20  # per method, before fusion
     retrieval_rerank: bool = False  # +0.02 recall at ~7 s per query on CPU (docs/decisions.md)
 
+    today: date | None = None  # fixed "today" for reproducible evaluation; None = real date
+
     rag_max_attempts: int = 2  # searches per piece of information (first try + 1 rewrite)
     rag_grader: str = "llm"  # "llm" (grade results, drop irrelevant ones) or "none"
 
@@ -37,3 +40,7 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def today() -> date:
+    return get_settings().today or date.today()
