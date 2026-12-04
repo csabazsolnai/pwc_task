@@ -1,0 +1,33 @@
+[project]
+name = "aiact"
+version = "0.1.0"
+description = "Agentic RAG assistant for the EU AI Act, built with LangGraph"
+authors = [{ name = "kanesoban" }]
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "pydantic (>=2.9,<3.0)",
+    "pydantic-settings (>=2.6,<3.0)",
+    "click (>=8.1,<9.0)",
+    "openai (>=1.50)",
+]
+
+[project.scripts]
+aiact = "aiact.cli:cli"
+
+[tool.poetry]
+packages = [{ include = "aiact", from = "src" }]
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3"
+ruff = "^0.8"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

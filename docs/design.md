@@ -78,7 +78,7 @@ START → analyze ──out_of_scope──────────────�
 
 - **Simple path:** `analyze` emits a one-step plan (`rag_search`), skipping `plan`. Saves an LLM call on definition-style questions; this is also a load-test talking point.
 - **Verify** has a rule part (every cited article must appear in the evidence; numbers in the draft must come from tool results) and an LLM part (unsupported claims). One retry at most.
-- **Argument binding:** plan steps can refer to earlier results (e.g. `get_deadline(category=$risk.category)`); `execute` fills these from state, so the LLM doesn't copy values.
+- **Argument binding:** plan steps can refer to earlier results (e.g. `get_deadline(category=from_classification)`). When a plan contains `classify_risk`, `execute` derives the deadline category and fine tier from its result in code and overrides the planner's values (the M0 check showed the planner choosing the wrong fine tier; see `docs/decisions.md`, entry 3).
 
 ### State
 

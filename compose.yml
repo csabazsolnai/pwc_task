@@ -1,0 +1,50 @@
+services:
+  vllm:
+    image: vllm/vllm-openai:v0.34.0
+    command:
+      - ${LLM_MODEL:-Qwen/Qwen3.5-9B}
+      - --revision=${LLM_MODEL_REVISION:-c202236235762e1c871ad0ccb60c8ee5ba337b9a}
+      - --served-model-name=${LLM_SERVED_NAME:-qwen3.5-9b}
+      - --quantization=fp8                # online FP8: ~10 GB weights instead of ~19 GB
+      - --language-model-only             # skip the vision encoder
+      - --max-model-len=${VLLM_MAX_MODEL_LEN:-16384}
+      - --gpu-memory-utilization=${VLLM_GPU_MEMORY_UTILIZATION:-0.70}
+      - --reasoning-parser=qwen3
+      - --seed=0
+    ports:
+      - "8000:8000"
+    volumes:
+      - ${HF_CACHE:-~/.cache/huggingface}:/root/.cache/huggingface
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    environment:
+      POSTGRES_USER: aiact
+      POSTGRES_PASSWORD: aiact
+      POSTGRES_DB: aiact
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"   # 5432 is often taken on the host
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiact -d aiact"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:
