@@ -103,3 +103,24 @@ One genuine improvement came out of it: four of five slots for one query were ch
 **Result on the development set** (10 questions with retrieval labels; `docs/results/retrieval_dev.md`): hybrid retrieval with one chunk per article reaches recall@5 0.78 with the planner's queries (0.55 with the question as the query). All remaining misses are classification criteria (Article 5, Article 6, Annex III) in plans that left classification to `classify_risk` or had no search step. Whether those provisions are search's job or `classify_risk`'s (which fetches them by reference) is left open until that tool exists; the stricter labels are kept until then.
 
 Regenerating the planner's queries changed some of them (dev-02 went from two queries to one), although temperature is 0: the schema's new length limits change the constrained decoding. This is why the snapshot is frozen.
+
+## 7. Retrieval improvements: a larger query set, chapter context, generated questions (M1)
+
+Time-boxed to one evening; the agent is the priority.
+
+**A larger, planner-independent retrieval set.** The 10 development questions with retrieval labels are too few: one question moves recall by 0.1. `eval/retrieval_set.yaml` has 42 hand-written queries (user-style questions and short search-style queries) with the provision each must find; every label was checked against the provision's title in the corpus. The queries were written before the generated questions below, independently of them.
+
+**Chapter and section titles in the indexed text** ("CHAPTER III - HIGH-RISK AI SYSTEMS › SECTION 3 - Obligations of providers and deployers…"): no measurable effect (42-query set: recall@5 0.95 before and after). Kept as harmless context.
+
+**Generated questions per chunk (doc2query).** At ingestion, the LLM writes three everyday-language questions each chunk answers ("Who can file a complaint if they believe the rules are being broken?" for Article 85); they are indexed with the chunk but never shown to the answering model. Generation for 738 chunks took 69 s with 16 concurrent requests. Cached in `data/generated/chunk_questions.json` (committed), so ingestion is reproducible without the LLM.
+
+| Hybrid, one chunk per article | Before | With generated questions |
+|---|---|---|
+| Development set, question as query: recall@5 | 0.55 | 0.78 |
+| Development set, question as query: hit@5 | 0.60 | 0.90 |
+| Development set, planner queries: recall@5 | 0.78 | 0.75 |
+| 42 search queries: recall@5 / MRR@10 | 0.95 / 0.87 | 0.95 / 0.90 |
+
+The generated questions close most of the vocabulary gap for user-phrased queries, which matters for the simple path (one search, no planner) and for query rewriting; for already-focused queries they are neutral (the 0.03 drop is one question). Remaining misses on the 42-query set: Article 85 ("complain to an authority") and Annex I ("which product safety laws").
+
+**Not done, and why:** the reranker on GPU (moved to the load-test phase as an optimization), cross-reference expansion and definition lookup (smaller expected gains than the agent work still to do).

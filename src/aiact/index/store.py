@@ -38,8 +38,11 @@ CREATE TABLE IF NOT EXISTS chunks (
     amended    boolean NOT NULL,
     heading    text NOT NULL,
     text       text NOT NULL,
+    questions  text NOT NULL DEFAULT '',  -- generated questions; indexed, never shown
     embedding  vector({dim}) NOT NULL,
-    tsv        tsvector GENERATED ALWAYS AS (to_tsvector('english', heading || ' ' || text)) STORED
+    tsv        tsvector GENERATED ALWAYS AS (
+                   to_tsvector('english', heading || ' ' || coalesce(chapter, '') || ' ' || text
+                                          || ' ' || questions)) STORED
 );
 CREATE INDEX IF NOT EXISTS chunks_embedding_idx ON chunks USING hnsw (embedding vector_cosine_ops);
 CREATE INDEX IF NOT EXISTS chunks_tsv_idx ON chunks USING gin (tsv);
@@ -81,14 +84,21 @@ def connect() -> Iterator[psycopg.Connection]:
         yield conn
 
 
-def fingerprint(corpus_sha: str, chunks: list[Chunk]) -> str:
-    """Identifies an index build: corpus version, embedding model and chunking result."""
+def index_text(chunk: Chunk, questions: list[str]) -> str:
+    """Text that is embedded: the chunk with its context, plus its generated questions."""
+    if not questions:
+        return chunk.embedding_text
+    return chunk.embedding_text + "\nQuestions this answers:\n" + "\n".join(questions)
+
+
+def fingerprint(corpus_sha: str, chunks: list[Chunk], questions: dict[str, list[str]]) -> str:
+    """Identifies an index build: corpus version, embedding model, chunks and questions."""
     s = get_settings()
     payload = {
         "corpus": corpus_sha,
         "model": f"{s.embedding_model}@{s.embedding_revision}",
         "chunks": hashlib.sha256(
-            json.dumps([c.id + c.embedding_text for c in chunks]).encode()
+            json.dumps([index_text(c, questions.get(c.id, [])) for c in chunks]).encode()
         ).hexdigest(),
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
@@ -101,7 +111,13 @@ def current_fingerprint(conn: psycopg.Connection) -> str | None:
     return row[0] if row else None
 
 
-def rebuild(conn: psycopg.Connection, chunks: list[Chunk], vectors: np.ndarray, fp: str) -> None:
+def rebuild(
+    conn: psycopg.Connection,
+    chunks: list[Chunk],
+    questions: dict[str, list[str]],
+    vectors: np.ndarray,
+    fp: str,
+) -> None:
     """Replace the index contents in one transaction."""
     dim = get_settings().embedding_dim
     with conn.transaction():
@@ -109,8 +125,8 @@ def rebuild(conn: psycopg.Connection, chunks: list[Chunk], vectors: np.ndarray, 
         conn.execute(SCHEMA.format(dim=dim))
         with conn.cursor() as cur:
             cur.executemany(
-                f"INSERT INTO chunks ({COLUMNS}, embedding) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                f"INSERT INTO chunks ({COLUMNS}, questions, embedding) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 [
                     (
                         c.id,
@@ -125,8 +141,9 @@ def rebuild(conn: psycopg.Connection, chunks: list[Chunk], vectors: np.ndarray, 
                         c.amended,
                         c.heading,
                         c.text,
+                        "\n".join(questions.get(c.id, [])),
                         vec,
-                    )  # fmt: skip
+                    )
                     for c, vec in zip(chunks, vectors, strict=True)
                 ],
             )

@@ -76,22 +76,49 @@ def ingest(raw_dir: Path, force: bool) -> None:
     """Parse, chunk, embed and index the corpus in Postgres."""
     import time
 
+    from aiact.config import get_settings
     from aiact.corpus.chunk import chunk
     from aiact.corpus.download import load_manifest
+    from aiact.index import questions as generated_questions
     from aiact.index import store
     from aiact.index.models import embed
 
     chunks = chunk(parse(read_raw(raw_dir, AI_ACT_EN)))
-    fingerprint = store.fingerprint(load_manifest(raw_dir)[AI_ACT_EN.key]["text_sha256"], chunks)
+    questions: dict[str, list[str]] = {}
+    if get_settings().index_questions:
+        questions = generated_questions.questions_for(chunks, generated_questions.load_cache())
+        missing = sum(not q for q in questions.values())
+        if missing:
+            click.echo(
+                f"warning: {missing} chunks have no generated questions; "
+                "run `aiact generate-questions` (needs the LLM)"
+            )
+    corpus_sha = load_manifest(raw_dir)[AI_ACT_EN.key]["text_sha256"]
+    fingerprint = store.fingerprint(corpus_sha, chunks, questions)
     with store.connect() as conn:
         if not force and store.current_fingerprint(conn) == fingerprint:
             click.echo(f"index up to date ({store.count(conn)} chunks)")
             return
         start = time.perf_counter()
-        vectors = embed([c.embedding_text for c in chunks])
+        vectors = embed([store.index_text(c, questions.get(c.id, [])) for c in chunks])
         click.echo(f"embedded {len(chunks)} chunks in {time.perf_counter() - start:.0f} s")
-        store.rebuild(conn, chunks, vectors, fingerprint)
+        store.rebuild(conn, chunks, questions, vectors, fingerprint)
         click.echo(f"indexed {store.count(conn)} chunks")
+
+
+@cli.command(name="generate-questions")
+@click.option(
+    "--raw-dir", type=click.Path(path_type=Path), default=Path("data/raw"), show_default=True
+)
+def generate_questions(raw_dir: Path) -> None:
+    """Generate search questions for each chunk with the LLM (cached; run before ingest)."""
+    from aiact.corpus.chunk import chunk
+    from aiact.index import questions as generated_questions
+
+    chunks = chunk(parse(read_raw(raw_dir, AI_ACT_EN)))
+    cache = generated_questions.generate(chunks)
+    empty = sum(not v["questions"] for v in cache.values())
+    click.echo(f"{len(cache)} chunks in {generated_questions.CACHE} ({empty} without questions)")
 
 
 @cli.group(name="eval")

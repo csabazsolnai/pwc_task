@@ -1,0 +1,45 @@
+# Retrieval-only set: hand-written queries, each with the provision a search must find.
+# Independent of the planner and of the question sets; used by `aiact eval retrieval --set retrieval`.
+# Mix of user-style questions and short search-style queries.
+- {id: r-01, question: "Which AI practices are banned outright?", expected: {retrieval: [Article 5]}}
+- {id: r-02, question: "Is social scoring of citizens allowed?", expected: {retrieval: [Article 5]}}
+- {id: r-03, question: "Can police use live facial recognition in public places?", expected: {retrieval: [Article 5]}}
+- {id: r-04, question: "building a face database by scraping images from the internet", expected: {retrieval: [Article 5]}}
+- {id: r-05, question: "Is AI that predicts whether someone will commit a crime based on their personality allowed?", expected: {retrieval: [Article 5]}}
+- {id: r-06, question: "Which uses of AI in schools and universities are high-risk?", expected: {retrieval: [Annex III]}}
+- {id: r-07, question: "Is a credit scoring model for consumers high-risk?", expected: {retrieval: [Annex III]}}
+- {id: r-08, question: "AI used for pricing life and health insurance", expected: {retrieval: [Annex III]}}
+- {id: r-09, question: "When is an AI system that is a safety component of a product high-risk?", expected: {retrieval: [Article 6]}}
+- {id: r-10, question: "exception for Annex III systems that only perform a narrow procedural task", expected: {retrieval: [Article 6]}}
+- {id: r-11, question: "What risk management do providers of high-risk AI need?", expected: {retrieval: [Article 9]}}
+- {id: r-12, question: "requirements on training data quality and data governance", expected: {retrieval: [Article 10]}}
+- {id: r-13, question: "What technical documentation is required for a high-risk system?", expected: {retrieval: [Article 11]}}
+- {id: r-14, question: "Do high-risk systems have to log events automatically?", expected: {retrieval: [Article 12]}}
+- {id: r-15, question: "What must the instructions for use of a high-risk AI system contain?", expected: {retrieval: [Article 13]}}
+- {id: r-16, question: "human oversight requirements for high-risk AI", expected: {retrieval: [Article 14]}}
+- {id: r-17, question: "accuracy robustness and cybersecurity of high-risk systems", expected: {retrieval: [Article 15]}}
+- {id: r-18, question: "Do providers need a quality management system?", expected: {retrieval: [Article 17]}}
+- {id: r-19, question: "Who has to register an AI system in the EU database?", expected: {retrieval: [Article 49]}}
+- {id: r-20, question: "When do we need a fundamental rights impact assessment?", expected: {retrieval: [Article 27]}}
+- {id: r-21, question: "What are the obligations of importers of AI systems?", expected: {retrieval: [Article 23]}}
+- {id: r-22, question: "duties of distributors of high-risk AI", expected: {retrieval: [Article 24]}}
+- {id: r-23, question: "Does a provider outside the EU need a representative in the Union?", expected: {retrieval: [Article 22]}}
+- {id: r-24, question: "Do deepfakes have to be labelled?", expected: {retrieval: [Article 50]}}
+- {id: r-25, question: "marking AI-generated images and text as artificial", expected: {retrieval: [Article 50]}}
+- {id: r-26, question: "extra obligations for general-purpose AI models with systemic risk", expected: {retrieval: [Article 55]}}
+- {id: r-27, question: "When does a general-purpose AI model have systemic risk?", expected: {retrieval: [Article 51]}}
+- {id: r-28, question: "codes of practice for general-purpose AI models", expected: {retrieval: [Article 56]}}
+- {id: r-29, question: "What is an AI regulatory sandbox?", expected: {retrieval: [Article 57]}}
+- {id: r-30, question: "Can we test a high-risk system in real-world conditions outside a sandbox?", expected: {retrieval: [Article 60]}}
+- {id: r-31, question: "How do we report a serious incident caused by our AI system?", expected: {retrieval: [Article 73]}}
+- {id: r-32, question: "post-market monitoring obligations of providers", expected: {retrieval: [Article 72]}}
+- {id: r-33, question: "Do people have a right to an explanation of decisions made with high-risk AI?", expected: {retrieval: [Article 86]}}
+- {id: r-34, question: "Can individuals complain to an authority about an AI system?", expected: {retrieval: [Article 85]}}
+- {id: r-35, question: "conformity assessment procedure for high-risk AI systems", expected: {retrieval: [Article 43]}}
+- {id: r-36, question: "Does a high-risk AI system need a CE marking?", expected: {retrieval: [Article 48]}}
+- {id: r-37, question: "What does placing on the market mean?", expected: {retrieval: [Article 3]}}
+- {id: r-38, question: "What is an emotion recognition system?", expected: {retrieval: [Article 3]}}
+- {id: r-39, question: "Can providers use sensitive personal data to detect and correct bias?", expected: {retrieval: [Article 4a]}}
+- {id: r-40, question: "Which EU product safety laws make an AI safety component high-risk?", expected: {retrieval: [Annex I]}}
+- {id: r-41, question: "list of serious crimes for which real-time biometric identification may be used", expected: {retrieval: [Annex II]}}
+- {id: r-42, question: "What does the AI Office do?", expected: {retrieval: [Article 64]}}

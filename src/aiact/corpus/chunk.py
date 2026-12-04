@@ -46,8 +46,13 @@ class Chunk:
 
     @property
     def embedding_text(self) -> str:
-        """What gets embedded and keyword-indexed: the heading gives context."""
-        return f"{self.heading}\n{self.text}"
+        """What gets embedded and keyword-indexed: heading and chapter/section give context.
+
+        The chapter matters for retrieval: "is X allowed?" should land in Chapter II
+        (prohibited practices), not in other provisions that merely mention X.
+        """
+        context = f"\n{self.chapter}" if self.chapter else ""
+        return f"{self.heading}{context}\n{self.text}"
 
 
 def _split_items(text: str) -> tuple[str, list[tuple[str, str]]]:

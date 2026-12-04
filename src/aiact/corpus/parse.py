@@ -150,13 +150,16 @@ class _MarkerIndex:
 
 
 def _chapter_title(article: HtmlElement) -> str | None:
+    """'CHAPTER III - HIGH-RISK AI SYSTEMS › SECTION 3 - Obligations of providers ...'."""
+    parts = []
     for anc in article.iterancestors():
-        if (anc.get("id") or "").startswith("cpt_") and "." not in anc.get("id"):
+        anc_id = anc.get("id") or ""
+        if anc_id.startswith("cpt_"):  # chapter (cpt_III) or section (cpt_III.sct_3)
             titles = anc.xpath("./p[contains(@class,'title-division-1')]")
             subtitles = anc.xpath("./p[contains(@class,'title-division-2')]")
-            parts = [_text(t) for t in titles[:1] + subtitles[:1]]
-            return " - ".join(p for p in parts if p) or anc.get("id")
-    return None
+            title = " - ".join(_text(t) for t in titles[:1] + subtitles[:1] if _text(t))
+            parts.append(title or anc_id)
+    return " › ".join(reversed(parts)) or None
 
 
 def _join(elements: list[HtmlElement]) -> str:

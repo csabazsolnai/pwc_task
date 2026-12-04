@@ -12,58 +12,58 @@
   "methods": {
     "keyword (ts_rank)": {
       "question_mode": {
-        "hit@5": 0.5,
-        "recall@5": 0.45,
-        "recall@10": 0.48333333333333334,
-        "mrr@10": 0.3061111111111111
+        "hit@5": 0.9,
+        "recall@5": 0.7833333333333333,
+        "recall@10": 0.8666666666666667,
+        "mrr@10": 0.66
       },
       "planner_mode": {
         "recall@5": 0.5833333333333334
       },
-      "latency_ms": 5.661515000610962,
+      "latency_ms": 3.09642199499649,
       "per_question": {
         "dev-01": {
-          "question_mode_recall@5": 0.0,
+          "question_mode_recall@5": 1.0,
           "planner_mode_recall@5": 0.0,
           "found": [
-            "Article 111(1)",
-            "Article 60(1)",
-            "Article 30(2)",
-            "Article 75(1e)",
-            "Article 43(1)"
+            "Article 107(\u20184)",
+            "Article 3",
+            "Article 6(6)",
+            "Annex III, point 2",
+            "Article 42(2)"
           ]
         },
         "dev-02": {
-          "question_mode_recall@5": 0.0,
+          "question_mode_recall@5": 0.3333333333333333,
           "planner_mode_recall@5": 0.3333333333333333,
           "found": [
+            "Article 99(4)",
+            "Annex III, point 7",
             "Article 99(7)",
             "Annex XI, Section 2",
-            "Article 113",
-            "Article 75c(5)",
-            "Article 99(4)"
+            "Article 99(5)"
           ]
         },
         "dev-04": {
-          "question_mode_recall@5": 0.0,
+          "question_mode_recall@5": 1.0,
           "planner_mode_recall@5": 1.0,
           "found": [
-            "Annex III, point 5",
-            "Article 25(4)",
-            "Annex VIII, Section A",
+            "Article 50(1)",
+            "Article 17(1)",
             "Article 25(1)",
-            "Article 75(1e)"
+            "Article 2(1)",
+            "Article 26(7)"
           ]
         },
         "dev-06": {
-          "question_mode_recall@5": 0.0,
+          "question_mode_recall@5": 1.0,
           "planner_mode_recall@5": 0.0,
           "found": [
             "Annex III, point 5",
-            "Annex III, point 3",
-            "Article 14(4)",
-            "Article 50(3)",
-            "Annex IV, point 2"
+            "Annex III, point 1",
+            "Article 4(1)",
+            "Article 5(1)",
+            "Article 50(3)"
           ]
         },
         "dev-09": {
@@ -72,9 +72,9 @@
           "found": [
             "Annex IV, point 2",
             "Article 25(4)",
-            "Article 75(1e)",
-            "Article 43(3)",
-            "Annex III, point 4"
+            "Article 25(1)",
+            "Annex III, point 4",
+            "Article 75(1e)"
           ]
         },
         "dev-11": {
@@ -83,31 +83,31 @@
           "found": [
             "Article 2(6)",
             "Article 3",
-            "Article 68(3)",
-            "Article 25(4)",
-            "Article 2(8)"
+            "Article 2(8)",
+            "Article 3",
+            "Article 68(3)"
           ]
         },
         "dev-12": {
           "question_mode_recall@5": 1.0,
           "planner_mode_recall@5": 1.0,
           "found": [
-            "Annex IV, point 1",
-            "Annex VIII, Section B",
-            "Article 54(5)",
             "Article 5(1)",
-            "Article 50(2)"
+            "Article 50(2)",
+            "Article 5(1b)",
+            "Article 104",
+            "Article 5(1)"
           ]
         },
         "dev-13": {
           "question_mode_recall@5": 1.0,
           "planner_mode_recall@5": 1.0,
           "found": [
-            "Article 95(2)",
             "Article 4(1)",
+            "Article 8(2)",
+            "Article 95(2)",
             "Article 66",
-            "Annex IV, point 2",
-            "Article 58(1)"
+            "Article 25(2)"
           ]
         },
         "dev-14": {
@@ -126,79 +126,79 @@
           "planner_mode_recall@5": 1.0,
           "found": [
             "Annex IV, point 2",
-            "Annex IV, point 1",
-            "Article 95(2)",
-            "Annex VIII, Section C",
-            "Annex XI, Section 2"
+            "Article 41(5)",
+            "Article 56(8)",
+            "Article 28(8)",
+            "Article 43(3)"
           ]
         }
       }
     },
     "keyword (BM25)": {
       "question_mode": {
-        "hit@5": 0.4,
-        "recall@5": 0.4,
-        "recall@10": 0.5333333333333333,
-        "mrr@10": 0.3742857142857143
+        "hit@5": 0.8,
+        "recall@5": 0.6833333333333333,
+        "recall@10": 0.7833333333333333,
+        "mrr@10": 0.5658333333333333
       },
       "planner_mode": {
-        "recall@5": 0.7166666666666667
+        "recall@5": 0.6833333333333333
       },
-      "latency_ms": 1.2582164963532705,
+      "latency_ms": 2.1088260000396986,
       "per_question": {
         "dev-01": {
           "question_mode_recall@5": 0.0,
           "planner_mode_recall@5": 1.0,
           "found": [
-            "Article 111(1)",
-            "Article 74(9)",
-            "Article 74(3)",
-            "Article 101(6)",
-            "Article 43(6)"
+            "Article 107(\u20184)",
+            "Article 42(2)",
+            "Article 79(1)",
+            "Annex III, point 2",
+            "Annex I, Section B"
           ]
         },
         "dev-02": {
           "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 0.3333333333333333,
+          "planner_mode_recall@5": 0.0,
           "found": [
-            "Article 99(3)",
             "Article 99(5)",
+            "Article 99(3)",
             "Article 99(4)",
             "Article 101(1)",
             "Article 75c(5)"
           ]
         },
         "dev-04": {
-          "question_mode_recall@5": 0.0,
+          "question_mode_recall@5": 1.0,
           "planner_mode_recall@5": 1.0,
           "found": [
-            "Article 59(1)",
+            "Article 50(1)",
             "Article 17(1)",
-            "Article 74(6)",
-            "Annex III, point 5",
-            "Article 19(2)"
+            "Article 5(1)",
+            "Article 2(8)",
+            "Article 59(1)"
           ]
         },
         "dev-06": {
-          "question_mode_recall@5": 0.0,
+          "question_mode_recall@5": 1.0,
           "planner_mode_recall@5": 0.0,
           "found": [
             "Article 50(3)",
-            "Article 4a(2)",
-            "Article 75a(7)",
-            "Annex III, point 5",
+            "Article 5(1)",
+            "Annex III, point 1",
+            "Article 69(1)",
             "Article 4(1)"
           ]
         },
         "dev-09": {
-          "question_mode_recall@5": 0.0,
+          "question_mode_recall@5": 0.5,
           "planner_mode_recall@5": 0.5,
           "found": [
             "Article 3",
-            "Article 75(1e)",
             "Article 25(4)",
-            "Article 6(1c)",
-            "Article 6(1)"
+            "Annex III, point 4",
+            "Article 75(1e)",
+            "Article 6(1c)"
           ]
         },
         "dev-11": {
@@ -207,9 +207,9 @@
           "found": [
             "Article 2(6)",
             "Article 2(8)",
-            "Article 58(2)",
             "Article 3",
-            "Article 68(3)"
+            "Article 58(2)",
+            "Article 56(3)"
           ]
         },
         "dev-12": {
@@ -217,10 +217,10 @@
           "planner_mode_recall@5": 1.0,
           "found": [
             "Article 5(1)",
-            "Article 5(1)",
-            "Annex IV, point 1",
-            "Article 3",
-            "Article 50(2)"
+            "Article 5(1b)",
+            "Article 50(2)",
+            "Article 104",
+            "Article 48(2)"
           ]
         },
         "dev-13": {
@@ -230,8 +230,8 @@
             "Article 4(1)",
             "Article 4(3)",
             "Article 31(7)",
-            "Article 95(2)",
-            "Article 17(1)"
+            "Article 3",
+            "Article 95(2)"
           ]
         },
         "dev-14": {
@@ -240,45 +240,45 @@
           "found": [
             "Article 52(5)",
             "Article 53(3)",
+            "Article 53(2)",
             "Article 53(4)",
-            "Article 54(6)",
-            "Article 55(2)"
+            "Article 54(6)"
           ]
         },
         "dev-15": {
-          "question_mode_recall@5": 0.0,
+          "question_mode_recall@5": 0.3333333333333333,
           "planner_mode_recall@5": 0.3333333333333333,
           "found": [
-            "Article 52(5)",
-            "Annex XIII, point (e)",
+            "Article 56(8)",
             "Annex XI, Section 2",
-            "Article 53(4)",
-            "Annex XII, point 1"
+            "Article 3",
+            "Annex XIII, point (e)",
+            "Article 25(1)"
           ]
         }
       }
     },
     "dense": {
       "question_mode": {
-        "hit@5": 0.6,
-        "recall@5": 0.55,
-        "recall@10": 0.55,
-        "mrr@10": 0.6
+        "hit@5": 0.9,
+        "recall@5": 0.7833333333333333,
+        "recall@10": 0.8166666666666667,
+        "mrr@10": 0.825
       },
       "planner_mode": {
-        "recall@5": 0.6166666666666667
+        "recall@5": 0.7166666666666667
       },
-      "latency_ms": 49.66407499887282,
+      "latency_ms": 54.362429000320844,
       "per_question": {
         "dev-01": {
-          "question_mode_recall@5": 0.0,
+          "question_mode_recall@5": 1.0,
           "planner_mode_recall@5": 1.0,
           "found": [
-            "Annex III, point 6",
+            "Article 3",
+            "Annex III, point 5",
             "Annex III, point 8",
             "Article 6(1)",
-            "Annex XIV, point 2",
-            "Annex III, point 7"
+            "Annex III, point 6"
           ]
         },
         "dev-02": {
@@ -287,130 +287,6 @@
           "found": [
             "Article 101(1)",
             "Article 99(3)",
-            "Article 112(7)",
-            "Article 99(4)",
-            "Article 112(13)"
-          ]
-        },
-        "dev-04": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 50(1)",
-            "Article 50(2)",
-            "Article 24(1)",
-            "Article 50(4)",
-            "Article 25(4)"
-          ]
-        },
-        "dev-06": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 0.0,
-          "found": [
-            "Article 50(3)",
-            "Article 92(7)",
-            "Article 75(2a)",
-            "Article 12(1)",
-            "Article 56(5)"
-          ]
-        },
-        "dev-09": {
-          "question_mode_recall@5": 0.5,
-          "planner_mode_recall@5": 0.5,
-          "found": [
-            "Article 26(5)",
-            "Article 4(1)",
-            "Article 26(7)",
-            "Article 27(1)",
-            "Article 26(2)"
-          ]
-        },
-        "dev-11": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 0.0,
-          "found": [
-            "Article 2(6)",
-            "Article 2(8)",
-            "Article 59(3)",
-            "Article 2(3)",
-            "Article 59(1)"
-          ]
-        },
-        "dev-12": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 5(1)",
-            "Article 5(1)",
-            "Article 50(4)",
-            "Article 5(1)",
-            "Article 5(1)"
-          ]
-        },
-        "dev-13": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 4(1)",
-            "Article 50(1)",
-            "Article 111(1)",
-            "Article 3",
-            "Article 111(2)"
-          ]
-        },
-        "dev-14": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 53(1)",
-            "Article 53(2)",
-            "Article 53(3)",
-            "Article 111(3)",
-            "Article 55(1)"
-          ]
-        },
-        "dev-15": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 0.3333333333333333,
-          "found": [
-            "Article 43(4)",
-            "Annex XIII, point (e)",
-            "Annex XIII, point (f)",
-            "Annex XIII, point (g)",
-            "Article 52(5)"
-          ]
-        }
-      }
-    },
-    "hybrid": {
-      "question_mode": {
-        "hit@5": 0.6,
-        "recall@5": 0.55,
-        "recall@10": 0.55,
-        "mrr@10": 0.4583333333333333
-      },
-      "planner_mode": {
-        "recall@5": 0.75
-      },
-      "latency_ms": 52.84751099861751,
-      "per_question": {
-        "dev-01": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 111(1)",
-            "Annex III, point 6",
-            "Article 74(9)",
-            "Annex III, point 8",
-            "Article 74(3)"
-          ]
-        },
-        "dev-02": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 0.3333333333333333,
-          "found": [
-            "Article 99(3)",
-            "Article 101(1)",
             "Article 99(4)",
             "Article 99(5)",
             "Article 75c(5)"
@@ -420,281 +296,33 @@
           "question_mode_recall@5": 1.0,
           "planner_mode_recall@5": 1.0,
           "found": [
-            "Article 25(4)",
-            "Article 59(1)",
             "Article 50(1)",
-            "Article 17(1)",
-            "Article 50(2)"
-          ]
-        },
-        "dev-06": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 0.0,
-          "found": [
-            "Article 50(3)",
-            "Article 3",
-            "Annex III, point 1",
-            "Article 95(2)",
-            "Article 4a(2)"
-          ]
-        },
-        "dev-09": {
-          "question_mode_recall@5": 0.5,
-          "planner_mode_recall@5": 0.5,
-          "found": [
-            "Article 50(3)",
-            "Article 27(1)",
-            "Article 3",
-            "Article 26(5)",
-            "Article 75(1e)"
-          ]
-        },
-        "dev-11": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 2(6)",
-            "Article 2(8)",
-            "Article 10(6)",
-            "Article 58(2)",
-            "Article 59(3)"
-          ]
-        },
-        "dev-12": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 5(1)",
-            "Article 5(1)",
-            "Annex IV, point 1",
+            "Article 50(2)",
             "Article 50(4)",
-            "Article 3"
-          ]
-        },
-        "dev-13": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 4(1)",
-            "Article 3",
-            "Article 95(2)",
-            "Article 111(1)",
-            "Article 4(2)"
-          ]
-        },
-        "dev-14": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 53(3)",
-            "Article 53(2)",
-            "Article 53(4)",
-            "Article 53(1)",
-            "Article 54(6)"
-          ]
-        },
-        "dev-15": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 0.6666666666666666,
-          "found": [
-            "Annex XIII, point (e)",
-            "Article 52(5)",
-            "Article 55(1)",
-            "Article 55(2)",
-            "Article 3"
-          ]
-        }
-      }
-    },
-    "hybrid, 1 chunk/article": {
-      "question_mode": {
-        "hit@5": 0.6,
-        "recall@5": 0.55,
-        "recall@10": 0.5833333333333334,
-        "mrr@10": 0.46944444444444444
-      },
-      "planner_mode": {
-        "recall@5": 0.7833333333333333
-      },
-      "latency_ms": 50.25761099932424,
-      "per_question": {
-        "dev-01": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 111(1)",
-            "Annex III, point 6",
-            "Article 74(9)",
-            "Article 6(1)",
-            "Article 101(6)"
-          ]
-        },
-        "dev-02": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 0.3333333333333333,
-          "found": [
-            "Article 99(3)",
-            "Article 101(1)",
-            "Article 75c(5)",
-            "Article 113",
-            "Article 112(7)"
-          ]
-        },
-        "dev-04": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 25(4)",
-            "Article 59(1)",
-            "Article 50(1)",
-            "Article 17(1)",
-            "Article 74(6)"
-          ]
-        },
-        "dev-06": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 0.0,
-          "found": [
-            "Article 50(3)",
-            "Article 3",
-            "Annex III, point 1",
-            "Article 95(2)",
-            "Article 4a(2)"
-          ]
-        },
-        "dev-09": {
-          "question_mode_recall@5": 0.5,
-          "planner_mode_recall@5": 0.5,
-          "found": [
-            "Article 50(3)",
-            "Article 27(1)",
-            "Article 3",
-            "Article 26(5)",
-            "Article 75(1e)"
-          ]
-        },
-        "dev-11": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 2(6)",
-            "Article 10(6)",
-            "Article 58(2)",
-            "Article 59(3)",
-            "Article 3"
-          ]
-        },
-        "dev-12": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 5(1)",
-            "Annex IV, point 1",
-            "Article 50(4)",
-            "Article 3",
-            "Article 54(5)"
-          ]
-        },
-        "dev-13": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 4(1)",
-            "Article 3",
-            "Article 95(2)",
-            "Article 111(1)",
-            "Article 50(1)"
-          ]
-        },
-        "dev-14": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 53(3)",
-            "Article 54(6)",
-            "Article 111(3)",
-            "Article 55(2)",
-            "Article 52(5)"
-          ]
-        },
-        "dev-15": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Annex XIII, point (e)",
-            "Article 52(5)",
-            "Article 55(1)",
-            "Article 3",
-            "Article 51(1)"
-          ]
-        }
-      }
-    },
-    "hybrid + rerank": {
-      "question_mode": {
-        "hit@5": 0.7,
-        "recall@5": 0.65,
-        "recall@10": 0.6833333333333333,
-        "mrr@10": 0.71
-      },
-      "planner_mode": {
-        "recall@5": 0.7166666666666667
-      },
-      "latency_ms": 6387.915963998239,
-      "per_question": {
-        "dev-01": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 75(1)",
-            "Article 6(1)",
-            "Annex III, point 7",
-            "Annex III, point 8",
-            "Annex III, point 5"
-          ]
-        },
-        "dev-02": {
-          "question_mode_recall@5": 0.0,
-          "planner_mode_recall@5": 0.3333333333333333,
-          "found": [
-            "Article 99(3)",
-            "Article 99(5)",
-            "Article 99(4)",
-            "Article 75c(5)",
-            "Article 101(1)"
-          ]
-        },
-        "dev-04": {
-          "question_mode_recall@5": 1.0,
-          "planner_mode_recall@5": 1.0,
-          "found": [
-            "Article 50(1)",
-            "Article 50(4)",
-            "Article 17(1)",
-            "Article 24(2)",
-            "Article 50(2)"
+            "Article 13(3)",
+            "Article 91(2)"
           ]
         },
         "dev-06": {
           "question_mode_recall@5": 1.0,
           "planner_mode_recall@5": 0.0,
           "found": [
+            "Article 92(7)",
+            "Article 3",
+            "Article 93(2)",
             "Article 5(1)",
-            "Article 4(1)",
-            "Article 50(3)",
-            "Annex III, point 1",
-            "Article 3"
+            "Article 50(3)"
           ]
         },
         "dev-09": {
           "question_mode_recall@5": 0.5,
           "planner_mode_recall@5": 0.5,
           "found": [
-            "Article 26(7)",
+            "Article 26(1)",
+            "Article 26(3)",
             "Article 4(1)",
             "Article 26(2)",
-            "Article 26(12)",
-            "Article 27(3)"
+            "Article 26(12)"
           ]
         },
         "dev-11": {
@@ -703,9 +331,9 @@
           "found": [
             "Article 2(6)",
             "Article 2(8)",
-            "Article 3",
-            "Article 52(4)",
-            "Article 10(6)"
+            "Article 59(3)",
+            "Article 2(3)",
+            "Article 59(1)"
           ]
         },
         "dev-12": {
@@ -725,9 +353,9 @@
           "found": [
             "Article 4(1)",
             "Article 3",
-            "Article 4(3)",
-            "Article 95(2)",
-            "Article 4(2)"
+            "Article 70(3)",
+            "Article 28(7)",
+            "Article 111(1)"
           ]
         },
         "dev-14": {
@@ -735,21 +363,269 @@
           "planner_mode_recall@5": 1.0,
           "found": [
             "Article 53(1)",
-            "Article 53(4)",
-            "Article 111(3)",
+            "Article 53(3)",
             "Article 55(1)",
-            "Article 53(3)"
+            "Article 53(2)",
+            "Article 54(6)"
           ]
         },
         "dev-15": {
+          "question_mode_recall@5": 0.3333333333333333,
+          "planner_mode_recall@5": 0.3333333333333333,
+          "found": [
+            "Article 25(1)",
+            "Article 50(1)",
+            "Article 3",
+            "Article 55(1)",
+            "Article 43(4)"
+          ]
+        }
+      }
+    },
+    "hybrid": {
+      "question_mode": {
+        "hit@5": 0.9,
+        "recall@5": 0.7833333333333333,
+        "recall@10": 0.8333333333333334,
+        "mrr@10": 0.75
+      },
+      "planner_mode": {
+        "recall@5": 0.7166666666666667
+      },
+      "latency_ms": 58.06922549891169,
+      "per_question": {
+        "dev-01": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Annex III, point 2",
+            "Article 3",
+            "Article 79(1)",
+            "Article 6(1b)",
+            "Article 6(2)"
+          ]
+        },
+        "dev-02": {
           "question_mode_recall@5": 0.0,
           "planner_mode_recall@5": 0.3333333333333333,
           "found": [
+            "Article 99(3)",
+            "Article 99(5)",
+            "Article 101(1)",
+            "Article 99(4)",
+            "Article 75c(5)"
+          ]
+        },
+        "dev-04": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 50(1)",
+            "Article 91(2)",
+            "Article 25(1)",
+            "Article 93(2)",
+            "Article 17(1)"
+          ]
+        },
+        "dev-06": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 0.0,
+          "found": [
+            "Article 50(3)",
+            "Article 5(1)",
             "Article 3",
-            "Article 52(5)",
-            "Article 43(4)",
+            "Annex III, point 1",
+            "Article 28(7)"
+          ]
+        },
+        "dev-09": {
+          "question_mode_recall@5": 0.5,
+          "planner_mode_recall@5": 0.5,
+          "found": [
+            "Article 4(1)",
+            "Article 26(7)",
+            "Article 26(1)",
+            "Article 25(1)",
+            "Article 26(9)"
+          ]
+        },
+        "dev-11": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 2(6)",
+            "Article 2(8)",
+            "Annex III, point 8",
+            "Article 3",
+            "Article 59(3)"
+          ]
+        },
+        "dev-12": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 5(1)",
+            "Article 5(1b)",
+            "Article 50(2)",
+            "Article 5(1)",
+            "Article 5(1)"
+          ]
+        },
+        "dev-13": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 4(1)",
+            "Article 3",
+            "Article 70(3)",
+            "Article 28(7)",
+            "Article 31(11)"
+          ]
+        },
+        "dev-14": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 53(3)",
+            "Article 53(2)",
+            "Article 54(6)",
             "Article 53(4)",
-            "Article 51(1)"
+            "Article 55(1)"
+          ]
+        },
+        "dev-15": {
+          "question_mode_recall@5": 0.3333333333333333,
+          "planner_mode_recall@5": 0.3333333333333333,
+          "found": [
+            "Article 25(1)",
+            "Annex XIII, point (e)",
+            "Article 52(5)",
+            "Article 3",
+            "Article 3"
+          ]
+        }
+      }
+    },
+    "hybrid, 1 chunk/article": {
+      "question_mode": {
+        "hit@5": 0.9,
+        "recall@5": 0.7833333333333333,
+        "recall@10": 0.8333333333333334,
+        "mrr@10": 0.75
+      },
+      "planner_mode": {
+        "recall@5": 0.75
+      },
+      "latency_ms": 57.99875500088092,
+      "per_question": {
+        "dev-01": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Annex III, point 2",
+            "Article 3",
+            "Article 79(1)",
+            "Article 6(1b)",
+            "Article 107(\u20184)"
+          ]
+        },
+        "dev-02": {
+          "question_mode_recall@5": 0.0,
+          "planner_mode_recall@5": 0.3333333333333333,
+          "found": [
+            "Article 99(3)",
+            "Article 101(1)",
+            "Article 75c(5)",
+            "Article 57(1)",
+            "Article 100(2)"
+          ]
+        },
+        "dev-04": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 50(1)",
+            "Article 91(2)",
+            "Article 25(1)",
+            "Article 93(2)",
+            "Article 17(1)"
+          ]
+        },
+        "dev-06": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 0.0,
+          "found": [
+            "Article 50(3)",
+            "Article 5(1)",
+            "Article 3",
+            "Annex III, point 1",
+            "Article 28(7)"
+          ]
+        },
+        "dev-09": {
+          "question_mode_recall@5": 0.5,
+          "planner_mode_recall@5": 0.5,
+          "found": [
+            "Article 4(1)",
+            "Article 26(7)",
+            "Article 25(1)",
+            "Article 27(5)",
+            "Article 3"
+          ]
+        },
+        "dev-11": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 2(6)",
+            "Annex III, point 8",
+            "Article 3",
+            "Article 59(3)",
+            "Article 58(2)"
+          ]
+        },
+        "dev-12": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 5(1)",
+            "Article 50(2)",
+            "Annex III, point 1",
+            "Article 104",
+            "Article 48(2)"
+          ]
+        },
+        "dev-13": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 4(1)",
+            "Article 3",
+            "Article 70(3)",
+            "Article 28(7)",
+            "Article 31(11)"
+          ]
+        },
+        "dev-14": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 53(3)",
+            "Article 54(6)",
+            "Article 55(1)",
+            "Article 111(3)",
+            "Article 52(5)"
+          ]
+        },
+        "dev-15": {
+          "question_mode_recall@5": 0.3333333333333333,
+          "planner_mode_recall@5": 0.6666666666666666,
+          "found": [
+            "Article 25(1)",
+            "Annex XIII, point (e)",
+            "Article 52(5)",
+            "Article 3",
+            "Article 55(1)"
           ]
         }
       }

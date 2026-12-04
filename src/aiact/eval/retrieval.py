@@ -160,7 +160,13 @@ class Result:
 def run(set_name: str, questions: list[Question], rerank: bool, regenerate: bool) -> Result:
     questions = [q for q in questions if q.expected.retrieval]
     methods = METHODS | (RERANK_METHOD if rerank else {})
-    snapshot = load_or_generate(set_name, questions, regenerate)
+    # The retrieval set already consists of search queries; planner mode applies to the
+    # question sets only.
+    snapshot = (
+        load_or_generate(set_name, questions, regenerate)
+        if set_name != "retrieval"
+        else {"generated_at": "-", "model": "-", "prompts": "-", "queries": {}, "notes": {}}
+    )
     qmode: dict[str, dict[str, Score]] = {m: {} for m in methods}
     pmode: dict[str, dict[str, Score]] = {m: {} for m in methods}
     latencies: dict[str, list[float]] = {m: [] for m in methods}
@@ -201,53 +207,65 @@ def _mean(scores: dict[str, Score], attr: str) -> float:
 
 def report(result: Result) -> str:
     snap = result.snapshot
-    n_queries = [len(snap["queries"].get(q.id) or []) for q in result.questions]
+    planner = bool(snap["queries"])  # the retrieval set has no planner queries
+    best = next(m for m in reversed(result.methods) if "rerank" not in m)
+    head = "| Method | Question as query: hit@5 | recall@5 | recall@10 | MRR@10 |"
+    head += " Planner queries: recall@5 |" if planner else ""
     lines = [
         f"# Retriever evaluation: {result.set_name} set",
         "",
-        f"{len(result.questions)} questions with retrieval labels. Provisions supplied by tools "
+        f"{len(result.questions)} queries with retrieval labels. Provisions supplied by tools "
         "(fines: Articles 99, 101; dates: Article 113) are not counted. Matching at "
         f"article/annex level; top {K} results per query.",
         "",
-        "| Method | Question as query: hit@5 | recall@5 | recall@10 | MRR@10 "
-        "| Planner queries: recall@5 | Latency per query |",
-        "|---|---|---|---|---|---|---|",
+        head + " Latency per query |",
+        "|---" * (7 if planner else 6) + "|",
     ]
     for m in result.methods:
         q, p = result.question_mode[m], result.planner_mode[m]
-        lines.append(
+        row = (
             f"| {m} | {_mean(q, 'hit'):.2f} | {_mean(q, 'recall'):.2f} | "
-            f"{_mean(q, 'recall10'):.2f} | {_mean(q, 'rr'):.2f} | {_mean(p, 'recall'):.2f} | "
-            f"{result.latency_ms[m]:.0f} ms |"
+            f"{_mean(q, 'recall10'):.2f} | {_mean(q, 'rr'):.2f} |"
         )
-    lines += [
-        "",
-        f"Planner queries: snapshot `{snapshot_path(result.set_name)}` generated "
-        f"{snap['generated_at']} with {snap['model']} (prompts {snap['prompts']}); "
-        f"{statistics.mean(n_queries):.1f} queries per question.",
-    ]
-    if snap["prompts"] != _prompt_fingerprint():
-        lines.append(
-            "**The prompts have changed since this snapshot; regenerate it to measure the "
-            "current planner.**"
-        )
-    best = result.methods[-1] if "rerank" not in result.methods[-1] else result.methods[-2]
-    lines += [
-        "",
-        f"## Per question ({best})",
-        "",
-        "| Question | Search must find | Question as query | Planner queries | Planner's queries |",
-        "|---|---|---|---|---|",
-    ]
+        row += f" {_mean(p, 'recall'):.2f} |" if planner else ""
+        lines.append(row + f" {result.latency_ms[m]:.0f} ms |")
+    if planner:
+        n_queries = [len(snap["queries"].get(q.id) or []) for q in result.questions]
+        lines += [
+            "",
+            f"Planner queries: snapshot `{snapshot_path(result.set_name)}` generated "
+            f"{snap['generated_at']} with {snap['model']} (prompts {snap['prompts']}); "
+            f"{statistics.mean(n_queries):.1f} queries per question.",
+        ]
+        if snap["prompts"] != _prompt_fingerprint():
+            lines.append(
+                "**The prompts have changed since this snapshot; regenerate it to measure the "
+                "current planner.**"
+            )
+    lines += ["", f"## Per query ({best})", ""]
+    if planner:
+        lines += [
+            "| Question | Search must find | Question as query | Planner queries "
+            "| Planner's queries |",
+            "|---|---|---|---|---|",
+        ]
+    else:
+        lines += ["| Query | Search must find | recall@5 | Top 5 |", "|---|---|---|---|"]
     for q in result.questions:
         qs, ps = result.question_mode[best][q.id], result.planner_mode[best][q.id]
-        queries = snap["queries"].get(q.id) or []
-        note = snap.get("notes", {}).get(q.id)
-        shown = "<br>".join(queries) if queries else f"_{note or 'none'}_"
-        lines.append(
-            f"| {q.id} | {', '.join(q.expected.retrieval)} | {qs.recall:.2f} | {ps.recall:.2f} "
-            f"| {shown} |"
-        )
+        if planner:
+            queries = snap["queries"].get(q.id) or []
+            note = snap.get("notes", {}).get(q.id)
+            shown = "<br>".join(queries) if queries else f"_{note or 'none'}_"
+            lines.append(
+                f"| {q.id} | {', '.join(q.expected.retrieval)} | {qs.recall:.2f} | "
+                f"{ps.recall:.2f} | {shown} |"
+            )
+        else:
+            lines.append(
+                f"| {q.id}: {q.text} | {', '.join(q.expected.retrieval)} | {qs.recall:.2f} | "
+                f"{', '.join(qs.found)} |"
+            )
     return "\n".join(lines) + "\n"
 
 

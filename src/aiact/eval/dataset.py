@@ -8,7 +8,11 @@ import yaml
 from pydantic import BaseModel, Field
 
 EVAL_DIR = Path("eval")
-SETS = {"dev": EVAL_DIR / "dev_set.yaml", "test": EVAL_DIR / "test_set.yaml"}
+SETS = {
+    "dev": EVAL_DIR / "dev_set.yaml",
+    "test": EVAL_DIR / "test_set.yaml",
+    "retrieval": EVAL_DIR / "retrieval_set.yaml",  # search queries with expected provisions
+}
 
 ArticleKey = tuple[str, str]  # ("article", "99") or ("annex", "III")
 
@@ -29,8 +33,8 @@ class Expected(BaseModel):
 
 class Question(BaseModel):
     id: str
-    type: str
-    language: str
+    type: str = "retrieval"
+    language: str = "en"
     question: str
     expected: Expected
     reference: str = ""

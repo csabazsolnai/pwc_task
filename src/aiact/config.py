@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     reranker_revision: str = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
     device: str = "cpu"  # embedder and reranker; the GPU is left to vLLM
 
+    index_questions: bool = True  # index generated questions with each chunk (doc2query)
+
     retrieval_k: int = 5  # chunks per search query
     retrieval_candidates: int = 20  # per method, before fusion
     retrieval_rerank: bool = False  # +0.02 recall at ~7 s per query on CPU (docs/decisions.md)
