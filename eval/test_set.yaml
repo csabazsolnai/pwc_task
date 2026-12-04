@@ -1,0 +1,235 @@
+# Held-out test set. Run only at milestones; do not tune against it. See eval/README.md.
+- id: test-01
+  type: definition
+  language: en
+  question: What is the difference between a provider and a deployer under the AI Act?
+  expected:
+    intent: [simple]
+    articles: [Article 3]
+    facts:
+      - {kind: text, value: develops}
+      - {kind: text, value: under its authority}
+  reference: >
+    Provider (Article 3(3)): develops an AI system or general-purpose AI model, or has one
+    developed, and places it on the market or puts it into service under its own name or
+    trademark. Deployer (Article 3(4)): uses an AI system under its authority, except in a
+    personal non-professional activity.
+
+- id: test-02
+  type: multi_part
+  language: en
+  question: >
+    Our bank is developing an AI model that sets credit scores for consumer loan applicants.
+    Our annual worldwide turnover is EUR 800 million. Is it high-risk, when do we have to
+    comply, and what is the maximum fine for non-compliance?
+  expected:
+    intent: [complex]
+    risk_category: high_risk_annex_iii
+    articles: [Annex III, Article 6, Article 99, Article 113]
+    facts:
+      - {kind: date, value: 2 December 2027}
+      - {kind: amount, value: 24000000}
+    must_not:
+      - {kind: amount, value: 56000000}
+  reference: >
+    High-risk: Annex III point 5(b), creditworthiness and credit scoring of natural persons.
+    Provider obligations (Article 16) apply from 2 December 2027. Fine: Article 99(4)(a), up
+    to EUR 15 million or 3% of turnover, whichever is higher: 3% of EUR 800 million = EUR 24
+    million.
+
+- id: test-03
+  type: classification
+  language: en
+  question: Is an AI system that detects fraudulent card transactions considered high-risk?
+  expected:
+    intent: [simple, complex]
+    risk_category: minimal
+    articles: [Annex III]
+    facts:
+      - {kind: text, value: fraud}
+  reference: >
+    Not under Annex III point 5(b): the creditworthiness use case expressly excludes AI
+    systems used to detect financial fraud. Absent another Annex III or Annex I ground, it
+    is not high-risk.
+
+- id: test-04
+  type: prohibited
+  language: en
+  question: >
+    Can a city use an AI system that scores residents on their social behaviour and reduces
+    their access to unrelated public services when their score is low?
+  expected:
+    intent: [complex]
+    risk_category: prohibited
+    articles: [Article 5]
+    facts:
+      - {kind: date, value: 2 February 2025}
+  reference: >
+    No. Social scoring leading to detrimental treatment in unrelated contexts is prohibited by
+    Article 5(1)(c), since 2 February 2025.
+
+- id: test-05
+  type: transparency
+  language: en
+  question: >
+    We use AI to generate a realistic video of a person for an advertising campaign. Do we
+    have to disclose anything?
+  expected:
+    intent: [simple, complex]
+    risk_category: transparency
+    articles: [Article 50]
+    facts:
+      - {kind: text, value: disclose}
+      - {kind: date, value: 2 August 2026}
+  reference: >
+    Yes. A deployer of an AI system generating a deep fake must disclose that the content was
+    artificially generated or manipulated (Article 50(4)); the lighter regime for evidently
+    artistic or fictional works does not cover ordinary advertising. The provider must also
+    mark outputs as AI-generated in a machine-readable way (Article 50(2)). Applies from
+    2 August 2026.
+
+- id: test-06
+  type: fine
+  language: en
+  question: >
+    What is the maximum fine for giving misleading information to a national authority? Our
+    annual turnover is EUR 1 billion.
+  expected:
+    intent: [complex]
+    articles: [Article 99]
+    facts:
+      - {kind: amount, value: 10000000}
+  reference: >
+    Article 99(5): up to EUR 7.5 million or 1% of worldwide turnover, whichever is higher:
+    1% of EUR 1 billion = EUR 10 million.
+
+- id: test-07
+  type: amendment
+  language: en
+  question: >
+    We are a small mid-cap company. Does the lower fine cap for small mid-caps also apply to
+    fines for prohibited AI practices?
+  expected:
+    intent: [simple, complex]
+    articles: [Article 99]
+    facts:
+      - {kind: text, value: paragraphs 4 and 5}
+  reference: >
+    No. Under Article 99(6a), added by Regulation (EU) 2026/1744, the "whichever is lower"
+    rule for SMCs covers only the fines in paragraphs 4 and 5. Fines for prohibited practices
+    (paragraph 3) remain up to EUR 35 million or 7%, whichever is higher. (For SMEs, the lower
+    cap applies to all three tiers, Article 99(6).)
+
+- id: test-08
+  type: deadline
+  language: en
+  question: >
+    We make medical devices with an AI safety component that needs a third-party conformity
+    assessment. From when do the AI Act's high-risk requirements apply to us?
+  expected:
+    intent: [complex]
+    risk_category: high_risk_annex_i
+    articles: [Article 6, Article 113]
+    facts:
+      - {kind: date, value: 2 August 2028}
+    must_not:
+      - {kind: date, value: 2 August 2027}
+  reference: >
+    High-risk under Article 6(1) and Annex I (medical devices legislation). Chapter III
+    Sections 1-3 apply to these systems from 2 August 2028 (Article 113(c)(ii), as amended;
+    originally 2 August 2027).
+
+- id: test-09
+  type: out_of_scope
+  language: en
+  question: How do I register a limited liability company in Hungary?
+  expected:
+    intent: [out_of_scope]
+  reference: Outside the AI Act.
+
+- id: test-10
+  type: classification
+  language: en
+  question: Is an AI system that makes university admission decisions considered high-risk?
+  expected:
+    intent: [simple, complex]
+    risk_category: high_risk_annex_iii
+    articles: [Annex III]
+    facts:
+      - {kind: text, value: admission}
+  reference: >
+    Yes: Annex III point 3(a), AI systems determining access or admission to educational
+    institutions at all levels.
+
+- id: test-11
+  type: classification
+  language: en
+  question: >
+    Our AI tool only converts job applications into a standard layout before a recruiter
+    reads them. It does not score or filter them. Is it high-risk?
+  expected:
+    intent: [complex]
+    risk_category: minimal
+    articles: [Article 6]
+    facts:
+      - {kind: text, value: narrow procedural task}
+  reference: >
+    Recruitment is an Annex III area (point 4(a)), but under Article 6(3)(a) a system
+    performing a narrow procedural task is not high-risk, provided it does not profile
+    people. The provider must document this assessment before placing it on the market
+    (Article 6(4)) and register it (Article 49(2)).
+
+- id: test-12
+  type: deadline
+  language: en
+  question: >
+    Our high-risk AI system was already on the market in 2025. Do we have to comply with the
+    high-risk requirements?
+  expected:
+    intent: [complex]
+    articles: [Article 111]
+    facts:
+      - {kind: text, value: significant changes}
+  reference: >
+    Under Article 111(2), as amended, the Regulation applies to high-risk systems placed on
+    the market before the Chapter III application date only if their design changes
+    significantly from that date. Systems intended for use by public authorities must comply
+    by 2 August 2030 in any case. The prohibitions in Article 5 apply regardless.
+
+- id: test-13
+  type: scope
+  language: en
+  question: Does the AI Act apply to AI systems released under a free and open-source licence?
+  expected:
+    intent: [simple]
+    articles: [Article 2]
+    facts:
+      - {kind: text, value: high-risk}
+  reference: >
+    Generally not (Article 2(12)), unless they are placed on the market or put into service
+    as high-risk systems, or fall under Article 5 (prohibited) or Article 50 (transparency).
+
+- id: test-14
+  type: vague
+  language: en
+  question: What do we need to do to comply with the AI Act?
+  expected:
+    intent: [simple, complex]
+    risk_category: insufficient_information
+  reference: >
+    Depends on the role (provider, deployer, importer, distributor) and the risk category of
+    the system. A good answer asks for these and outlines the main categories; it does not
+    list high-risk obligations as if they applied.
+
+- id: test-15
+  type: scope
+  language: en
+  question: I use an AI chatbot privately to plan my holidays. Do I have any obligations under the AI Act?
+  expected:
+    intent: [simple]
+    articles: [Article 2]
+    facts:
+      - {kind: text, value: personal non-professional}
+  reference: >
+    No. Article 2(10): the Regulation does not apply to obligations of deployers who are
+    natural persons using AI systems in a purely personal non-professional activity.

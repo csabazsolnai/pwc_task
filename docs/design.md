@@ -149,6 +149,8 @@ Chat on the left; on the right, live for each answer: node trace with routing de
 | Citation precision/recall | full workflow | cited vs expected articles |
 | Faithfulness (optional) | full workflow | LLM judge, same local model; bias noted |
 
+**Later improvement (after the MVP):** an LLM judge scoring completeness against the reference answer and faithfulness to the retrieved evidence, for every question, as a secondary column. The only local judge is the model under test, so it would be validated first against the author's own scores on a sample of answers.
+
 **Comparisons:** naive RAG baseline (retrieve + generate) vs full agent; with vs without verifier; with vs without reranker. These give the "why agentic" argument numbers.
 
 ## 10. Load test
