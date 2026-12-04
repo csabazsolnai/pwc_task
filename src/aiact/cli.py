@@ -159,3 +159,34 @@ def eval_retrieval(
         json.dumps(retrieval.to_json(result), indent=2) + "\n", encoding="utf-8"
     )
     click.echo(text)
+
+
+@cli.command()
+@click.argument("question")
+@click.option("--trace/--no-trace", default=True, help="Show each step with its timing.")
+def ask(question: str, trace: bool) -> None:
+    """Ask the agent a question (needs vLLM and the index)."""
+    import json
+    import time
+
+    from aiact.agent.graph import build_agent_graph, final_answer
+
+    graph = build_agent_graph()
+    start = time.perf_counter()
+    state: dict = {}
+    # "updates" gives each node's changes (for the trace); "values" the full state after
+    # each step, with the reducers applied (evidence and results accumulate).
+    for mode, chunk in graph.stream({"question": question}, stream_mode=["updates", "values"]):
+        if mode == "values":
+            state = chunk
+        elif trace:
+            for change in chunk.values():
+                for entry in (change or {}).get("trace", []):
+                    info = {k: v for k, v in entry.items() if k not in ("node", "ms")}
+                    click.echo(
+                        f"[{entry['node']:<10} {entry['ms']:>6} ms] "
+                        + json.dumps(info, ensure_ascii=False, default=str)[:300]
+                    )
+    click.echo("")
+    click.echo(final_answer(state))
+    click.echo(f"\n({time.perf_counter() - start:.1f} s)")

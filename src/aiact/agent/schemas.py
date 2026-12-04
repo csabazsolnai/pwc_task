@@ -30,6 +30,12 @@ class Profile(BaseModel):
         description="Total worldwide annual turnover in euros, if stated. Null otherwise."
     )
     is_sme: bool | None = Field(description="Whether the company is an SME, if stated.")
+    planned_date: str | None = Field(
+        default=None,
+        pattern=r"^\d{4}-\d{2}-\d{2}$",
+        description="When the user plans to launch or start using the system, as YYYY-MM-DD "
+        "(first day of the month if only a month is given). Null if not stated.",
+    )
 
 
 class Analysis(BaseModel):
@@ -88,3 +94,16 @@ class Plan(BaseModel):
     """Output of the `plan` node."""
 
     steps: list[Step] = Field(min_length=1, max_length=6)
+
+
+class Verification(BaseModel):
+    """Output of the LLM part of the `verify` node."""
+
+    unsupported_claims: list[Annotated[str, Field(max_length=200)]] = Field(
+        max_length=3, description="Claims in the answer that the sources do not support."
+    )
+    missing_information: list[Annotated[str, Field(max_length=80)]] = Field(
+        max_length=2,
+        description="Short search queries for information the question needs but the "
+        "sources lack; usually empty.",
+    )

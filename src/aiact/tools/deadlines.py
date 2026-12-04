@@ -147,8 +147,13 @@ def _status(d: date, on: date) -> str:
     return f"applies from {d:%-d %B %Y} (in {days} days)"
 
 
-def get_deadline(category: str, fetch_sources: bool = True) -> ToolResult:
-    args = {"category": category}
+def get_deadline(
+    category: str, fetch_sources: bool = True, planned_date: date | None = None
+) -> ToolResult:
+    """`planned_date`: e.g. a launch date; the result says whether it is before the rules apply."""
+    args = {"category": category} | (
+        {"planned_date": planned_date.isoformat()} if planned_date else {}
+    )
     if category not in SCHEDULE:
         if category == "insufficient_information":
             return ToolResult(
@@ -170,6 +175,12 @@ def get_deadline(category: str, fetch_sources: bool = True) -> ToolResult:
     lines = [f"Category: {category} (as of {on:%-d %B %Y})"]
     for r in rules:
         lines.append(f"- {r.what}: {_status(r.applies_from, on)}. Source: Article 113.")
+        if planned_date:
+            relation = "BEFORE" if planned_date < r.applies_from else "on or after"
+            lines.append(
+                f"  The planned date {planned_date:%-d %B %Y} is {relation} this date"
+                + (" (see the transition rules below)." if relation == "BEFORE" else ".")
+            )
     for t in transitions:
         lines.append(f"- Transition: {t.what}.")
     sources: dict[tuple[str, str], set[str]] = {}

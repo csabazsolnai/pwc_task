@@ -156,3 +156,20 @@ The grader removes about 60% of the passages the answering model would read, kee
 | Options named by meaning instead of letter | 6/8 | Prohibited recognised, but the specific point still unreliable; "interacts with people" ticked for nearly everything |
 
 **Decision:** keep the last version, thinking off (~3.5 s per call). Because the specific Article 5 point is unreliable, the tool's summary does not name it; the answering model gets the text of Article 5 instead. Known errors: fraud detection is classed as insufficient information (expected minimal); a CV-reformatting tool as transparency (expected minimal, because of the spurious "interacts with people"). Classification accuracy on the evaluation questions is measured end to end (risk-category column).
+
+## 10. The main graph: first runs, and what code had to take over (M2)
+
+`analyze → (plan) → execute ⟲ → synthesize → verify ⟲` (`src/aiact/agent/graph.py`); routing functions, plan rules, evidence merging and the answer checks are unit-tested without the LLM (`tests/test_agent_graph.py`). First runs (`aiact ask`):
+
+| Question | Path | Time | Result |
+|---|---|---|---|
+| GDPR retention | out of scope | 1.3 s | fixed reply |
+| "What counts as an AI system?" | simple: one search, no planner | 17 s | correct definition; verifier caught a wrong claim (the personal-use exclusion belongs to "deployer"); the rewrite fixed it only partly |
+| CV screener, launch March 2027, EUR 2bn turnover | complex: classify, deadline, fine, search | 29 s | high-risk (Annex III 4(a)), 2 December 2027, EUR 60 million, and the Article 111(2) transition for systems launched earlier |
+
+**Code took over three things the LLM got wrong:**
+1. The planner chose the wrong fine tier (prohibited practice, EUR 35M/7%) and deadline category (Annex I) for the CV screener in both runs. `execute` takes both from the classification result instead (as planned after entry 3).
+2. The answering model said a March 2027 launch "falls after" 2 December 2027. Date comparison moved to code: triage extracts a planned date into the profile, and `get_deadline` states whether it is before or after each application date. With that, the answer explained the Article 111(2) transition correctly.
+3. The answer named Article 49 from memory; the code check (every named provision must be among the sources) caught it.
+
+**The LLM verifier is noisy.** It read "EUR 15M or 3%, whichever is higher" as a EUR 15M cap and flagged a correct EUR 60M, and wrote sentences instead of search queries for missing information, causing a retry of ~10 s. The prompt now says tool results are authoritative and asks for short queries; duplicate retry searches are removed. It also caught a real error (above). Whether it helps on balance is measured in the evaluation (`VERIFY_LLM=false` for the comparison).

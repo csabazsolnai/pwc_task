@@ -17,6 +17,15 @@ class StructuredResult[T: BaseModel]:
     completion_tokens: int
 
 
+@dataclass
+class TextResult:
+    text: str
+    latency_s: float
+    prompt_tokens: int
+    completion_tokens: int
+    truncated: bool
+
+
 class LLMOutputTruncated(RuntimeError):
     """The model hit the token limit before finishing its structured output."""
 
@@ -66,4 +75,24 @@ class LLM:
             latency_s=latency,
             prompt_tokens=usage.prompt_tokens if usage else 0,
             completion_tokens=usage.completion_tokens if usage else 0,
+        )
+
+    def complete(self, system: str, user: str, max_tokens: int = 1200) -> TextResult:
+        """Free-text answer. A cut-off answer is returned and marked, not raised."""
+        start = time.perf_counter()
+        response = self.client.chat.completions.create(
+            model=self.settings.llm_served_name,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            temperature=self.settings.llm_temperature,
+            seed=self.settings.llm_seed,
+            max_tokens=max_tokens,
+            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+        )
+        usage = response.usage
+        return TextResult(
+            text=(response.choices[0].message.content or "").strip(),
+            latency_s=time.perf_counter() - start,
+            prompt_tokens=usage.prompt_tokens if usage else 0,
+            completion_tokens=usage.completion_tokens if usage else 0,
+            truncated=response.choices[0].finish_reason == "length",
         )

@@ -35,6 +35,7 @@ class Settings(BaseSettings):
 
     rag_max_attempts: int = 2  # searches per piece of information (first try + 1 rewrite)
     rag_grader: str = "llm"  # "llm" (grade results, drop irrelevant ones) or "none"
+    verify_llm: bool = True  # LLM review in `verify` (code checks always run)
 
 
 @lru_cache
