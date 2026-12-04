@@ -185,3 +185,21 @@ The grader removes about 60% of the passages the answering model would read, kee
 **Run-to-run variance.** With identical code, one run scored 11/15 and the next 8/15: vLLM is not deterministic under concurrent batching even at temperature 0, and the classifier in particular flips (dev-06: "prohibited" in one run, "transparency" in another). Single runs of 15 questions cannot separate a 1–3 question change from noise, so `--repeat N` reports mean and range and how often each question was correct.
 
 **Current result (dev set, 3 runs; `docs/results/agent_dev_x3.md`):** 12.0 of 15 correct (11–13); triage 100%; risk category 0.89; evidence recall 0.95; citation recall 0.94; facts 91%; median latency 13.8 s (4 questions in parallel). Consistent failures: dev-04 (a fact missing on the simple path), dev-06 (classifier instability), dev-08 (mentions the general EUR 15 million cap next to the correct EUR 600,000; the question's note says to treat this as a warning, the scorer is strict).
+
+## 12. Load test: baseline vs. LLM verifier off (M2)
+
+`aiact loadtest --levels 1:20,4:100,8:100`: 220 questions from the dev, test and retrieval sets (fixed order, seed 0) against the HTTP API; vLLM (Qwen3.5-9B FP8) on one RTX 4090; embedder and reranker on CPU. Reports: `docs/results/loadtest_baseline.md`, `docs/results/loadtest_noverify.md`.
+
+| Concurrency | p50 | p95 | Throughput | Errors |
+|---|---|---|---|---|
+| 1 | 14.2 → 7.4 s | 27.1 → 17.2 s | 4.1 → 6.6/min | 0 → 0 |
+| 4 | 15.7 → 9.5 s | 28.3 → 17.4 s | 14.1 → 23.4/min | 10 → 0 |
+| 8 | 21.7 → 13.0 s | 37.3 → 21.7 s | 20.4 → 35.9/min | 6 → 0 |
+
+(before → after: LLM verifier off, plus the two fixes below)
+
+**Errors in the baseline** were bugs, not capacity limits: 8 requests crashed in the answer check (an amount regex matched across a line break, `float("750000\n4")`; fixed, with a regression test), the rest were idle keep-alive connections closed by the server (uvicorn's 5 s default) as the client reused them; keep-alive is now 120 s.
+
+**Bottleneck: generating the answer.** `synthesize` takes 61–67% of request time; triage 13%, classification 6–12%, planning 5–6%, search grading 5–6%, retrieval 1–2%, the code tools ~0%. One request generates about 62 tokens/s, so a ~300-token answer alone takes ~5 s. Under concurrency vLLM batches requests (generation 62 → 228 → 360 tokens/s at 1 → 4 → 8 in flight) and never queued more than one request, with at most 39% of the KV cache used: the GPU is not saturated at 8, but each request slows as the batch grows (p50 7.4 → 13.0 s).
+
+Median latency by route (4 in flight): out of scope 1.3 s, simple 8.3 s, complex 14.9 s.
