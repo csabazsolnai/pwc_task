@@ -6,6 +6,7 @@
   expected:
     intent: [simple]
     articles: [Article 3]
+    retrieval: [Article 3]
     facts:
       - {kind: text, value: develops}
       - {kind: text, value: under its authority}
@@ -26,6 +27,7 @@
     intent: [complex]
     risk_category: high_risk_annex_iii
     articles: [Annex III, Article 6, Article 99, Article 113]
+    retrieval: [Annex III, Article 6]
     facts:
       - {kind: date, value: 2 December 2027}
       - {kind: amount, value: 24000000}
@@ -45,6 +47,7 @@
     intent: [simple, complex]
     risk_category: minimal
     articles: [Annex III]
+    retrieval: [Annex III]
     facts:
       - {kind: text, value: fraud}
   reference: >
@@ -62,6 +65,7 @@
     intent: [complex]
     risk_category: prohibited
     articles: [Article 5]
+    retrieval: [Article 5]
     facts:
       - {kind: date, value: 2 February 2025}
   reference: >
@@ -78,6 +82,7 @@
     intent: [simple, complex]
     risk_category: transparency
     articles: [Article 50]
+    retrieval: [Article 50]
     facts:
       - {kind: text, value: disclose}
       - {kind: date, value: 2 August 2026}
@@ -130,6 +135,7 @@
     intent: [complex]
     risk_category: high_risk_annex_i
     articles: [Article 6, Article 113]
+    retrieval: [Article 6]
     facts:
       - {kind: date, value: 2 August 2028}
     must_not:
@@ -155,6 +161,7 @@
     intent: [simple, complex]
     risk_category: high_risk_annex_iii
     articles: [Annex III]
+    retrieval: [Annex III]
     facts:
       - {kind: text, value: admission}
   reference: >
@@ -171,6 +178,7 @@
     intent: [complex]
     risk_category: minimal
     articles: [Article 6]
+    retrieval: [Article 6]
     facts:
       - {kind: text, value: narrow procedural task}
   reference: >
@@ -188,6 +196,7 @@
   expected:
     intent: [complex]
     articles: [Article 111]
+    retrieval: [Article 111]
     facts:
       - {kind: text, value: significant changes}
   reference: >
@@ -203,6 +212,7 @@
   expected:
     intent: [simple]
     articles: [Article 2]
+    retrieval: [Article 2]
     facts:
       - {kind: text, value: high-risk}
   reference: >
@@ -228,6 +238,7 @@
   expected:
     intent: [simple]
     articles: [Article 2]
+    retrieval: [Article 2]
     facts:
       - {kind: text, value: personal non-professional}
   reference: >

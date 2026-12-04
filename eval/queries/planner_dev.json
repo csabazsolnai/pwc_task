@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-04T17:41:09+00:00",
+  "model": "qwen3.5-9b",
+  "prompts": "f7ed5f14910a",
+  "queries": {
+    "dev-01": [
+      "definition of AI system Article 3(1) AI Act"
+    ],
+    "dev-02": [
+      "obligations of providers of high-risk systems under the EU AI Act"
+    ],
+    "dev-04": [
+      "obligations to inform users about AI interaction in customer service chatbots"
+    ],
+    "dev-06": [],
+    "dev-09": [
+      "obligations of deployers of high-risk AI systems under the EU AI Act",
+      "obligations of deployers of AI systems not classified as high-risk under the EU AI Act"
+    ],
+    "dev-11": [
+      "AI Act applicability scientific research university lab exceptions Article 2(2) Article 2(3) Article 2(4) Article 2(5) Article 2(6) Article 2(7) Article 2(8) Article 2(9) Article 2(10) Article 2(11) 2"
+    ],
+    "dev-12": [
+      "prohibition deepfakes non-consensual sexual images AI Act",
+      "obligations providers high-risk systems AI Act"
+    ],
+    "dev-13": [
+      "AI Act requirements staff AI literacy training obligations",
+      "AI Act effective date implementation timeline staff training"
+    ],
+    "dev-14": [
+      "obligations providers general-purpose AI models",
+      "exemptions general-purpose AI models"
+    ],
+    "dev-15": [
+      "obligations of deployers of high-risk AI systems",
+      "definition of high-risk AI system credit scoring",
+      "general-purpose models adaptation obligations"
+    ]
+  },
+  "notes": {
+    "dev-06": "plan had no rag_search step"
+  }
+}

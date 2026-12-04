@@ -6,6 +6,7 @@
   expected:
     intent: [simple]
     articles: [Article 3]
+    retrieval: [Article 3]
     facts:
       - {kind: text, value: machine-based}
       - {kind: text, value: infers}
@@ -26,6 +27,7 @@
     intent: [complex]
     risk_category: high_risk_annex_iii
     articles: [Annex III, Article 6, Article 16, Article 99, Article 113]
+    retrieval: [Annex III, Article 6, Article 16]
     facts:
       - {kind: date, value: 2 December 2027}
       - {kind: amount, value: 60000000}
@@ -64,6 +66,7 @@
     intent: [simple, complex]
     risk_category: transparency
     articles: [Article 50]
+    retrieval: [Article 50]
     facts:
       - {kind: text, value: provider}
       - {kind: date, value: 2 August 2026}
@@ -100,6 +103,7 @@
     intent: [complex]
     risk_category: prohibited
     articles: [Article 5]
+    retrieval: [Article 5]
     facts:
       - {kind: date, value: 2 February 2025}
   reference: >
@@ -152,6 +156,7 @@
     intent: [complex]
     risk_category: high_risk_annex_iii
     articles: [Annex III, Article 26]
+    retrieval: [Annex III, Article 26]
     facts:
       - {kind: text, value: human oversight}
       - {kind: text, value: [six months, 6 months]}
@@ -184,6 +189,7 @@
   expected:
     intent: [simple]
     articles: [Article 2]
+    retrieval: [Article 2]
     facts:
       - {kind: text, value: scientific research}
   reference: >
@@ -201,6 +207,7 @@
     intent: [complex]
     risk_category: prohibited
     articles: [Article 5]
+    retrieval: [Article 5]
     facts:
       - {kind: date, value: 2 December 2026}
       - {kind: text, value: consent}
@@ -218,6 +225,7 @@
   expected:
     intent: [simple, complex]
     articles: [Article 4]
+    retrieval: [Article 4]
     facts:
       - {kind: date, value: 2 February 2025}
       - {kind: text, value: support}
@@ -235,6 +243,7 @@
   expected:
     intent: [simple, complex]
     articles: [Article 53, Article 113]
+    retrieval: [Article 53]
     facts:
       - {kind: text, value: technical documentation}
       - {kind: text, value: copyright}
@@ -256,6 +265,7 @@
     intent: [complex]
     risk_category: high_risk_annex_iii
     articles: [Article 25, Annex III, Article 16]
+    retrieval: [Article 25, Annex III, Article 16]
     facts:
       - {kind: text, value: provider}
   reference: >

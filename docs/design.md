@@ -123,7 +123,7 @@ prepare_query → retrieve → rerank → grade ──ok──► END (evidence)
 | `calculate_fine(violation, turnover, sme)` | code | Art. 99 caps: fixed amount vs % of worldwide turnover, higher of the two, lower for SMEs. Without turnover, returns the formula. |
 | `get_deadline(category or obligation, today)` | code | Table from Art. 113 as amended: date, days left, source article. |
 
-Every value in the fine and deadline tables cites its article, and a unit test checks that the cited text in the corpus contains that value. **All figures must be verified against the consolidated text** (the amendment added SME/small mid-cap changes that may affect fines).
+Tools fetch the text of the provisions they rely on by reference (not by search) and return it with their result, so the answer can quote the law behind every figure and the verifier can check it. `classify_risk` puts the text of Article 5, Article 6 and Annex III into its prompt the same way. Every value in the fine and deadline tables cites its article, and a unit test checks that the cited text in the corpus contains that value. **All figures must be verified against the consolidated text** (the amendment added SME/small mid-cap changes that may affect fines).
 
 ## 7. Ingestion and reproducibility
 

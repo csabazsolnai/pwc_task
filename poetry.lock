@@ -2341,4 +2341,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "4df22786febdedf18b78cf61e3bb72b7c45a688fbc1c9dcf6d492cb74268b198"
+content-hash = "63039b4e6eba6d8d8011a5f9607e871a2572a54c35f0ae64de3b18a93fd1aa43"

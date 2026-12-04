@@ -93,3 +93,13 @@ Caveat: 13 questions; one question moves recall by ~0.08, so only large differen
 So the metric understates retrieval: it expects every provision the final answer should cite, including those the tools supply. Where a query asked for a topic, retrieval found the right article in all cases but one (dev-06), and that miss shows the real limit of similarity search on a law: many provisions are about the same topic, and which one *decides* the question is a reasoning step, not a similarity one.
 
 One genuine improvement came out of it: four of five slots for one query were chunks of Article 5(1). Since the whole article is read anyway, the top results now keep one chunk per article: 0.71 → 0.74 (dev-15 complete). Taking 8 articles instead of 5 added nothing. The end-to-end evaluation, which also credits provisions cited from tool results, is the measure that matters.
+
+## 6. A dedicated retriever evaluation with its own labels (M1)
+
+**Problem:** the retrieval scores above used each question's `articles` list, which was written for the *final answer*. Some of those provisions are supplied by tools, not by search (fines, application dates), so the retriever was marked wrong for not finding what nobody asked it to find.
+
+**Change:** each question now has a `retrieval` list: the provisions search is responsible for, i.e. `articles` minus fines (Articles 99, 101) and dates (Article 113). `aiact eval retrieval` scores search against these, in two query modes: the question text, and a committed snapshot of the planner's search queries (regenerated only on request, so a planner change cannot silently move the retriever's score). The other evaluations (triage, planning, classification, end to end) will follow the same pattern, each with its own labels.
+
+**Result on the development set** (10 questions with retrieval labels; `docs/results/retrieval_dev.md`): hybrid retrieval with one chunk per article reaches recall@5 0.78 with the planner's queries (0.55 with the question as the query). All remaining misses are classification criteria (Article 5, Article 6, Annex III) in plans that left classification to `classify_risk` or had no search step. Whether those provisions are search's job or `classify_risk`'s (which fetches them by reference) is left open until that tool exists; the stricter labels are kept until then.
+
+Regenerating the planner's queries changed some of them (dev-02 went from two queries to one), although temperature is 0: the schema's new length limits change the constrained decoding. This is why the snapshot is frozen.

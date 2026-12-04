@@ -92,3 +92,38 @@ def ingest(raw_dir: Path, force: bool) -> None:
         click.echo(f"embedded {len(chunks)} chunks in {time.perf_counter() - start:.0f} s")
         store.rebuild(conn, chunks, vectors, fingerprint)
         click.echo(f"indexed {store.count(conn)} chunks")
+
+
+@cli.group(name="eval")
+def eval_group() -> None:
+    """Evaluations: one per component, plus end to end (see eval/README.md)."""
+
+
+@eval_group.command(name="retrieval")
+@click.option("--set", "set_name", default="dev", show_default=True, help="dev, test or a path.")
+@click.option("--rerank", is_flag=True, help="Also evaluate the reranker (slow on CPU).")
+@click.option(
+    "--regenerate-queries", is_flag=True, help="Ask the planner again for its search queries."
+)
+@click.option(
+    "--out-dir",
+    type=click.Path(path_type=Path),
+    default=Path("docs/results"),
+    show_default=True,
+)
+def eval_retrieval(set_name: str, rerank: bool, regenerate_queries: bool, out_dir: Path) -> None:
+    """Score the retriever against each question's `retrieval` labels."""
+    import json
+
+    from aiact.eval import retrieval
+    from aiact.eval.dataset import load_set
+
+    name, questions = load_set(set_name)
+    result = retrieval.run(name, questions, rerank=rerank, regenerate=regenerate_queries)
+    text = retrieval.report(result)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"retrieval_{name}.md").write_text(text, encoding="utf-8")
+    (out_dir / f"retrieval_{name}.json").write_text(
+        json.dumps(retrieval.to_json(result), indent=2) + "\n", encoding="utf-8"
+    )
+    click.echo(text)

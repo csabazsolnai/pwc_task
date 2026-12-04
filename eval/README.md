@@ -19,7 +19,8 @@ Both sets cover the same question types: definitions, scope, risk classification
   expected:                       # what the automatic checks compare against
     intent: [complex]
     risk_category: high_risk_annex_iii   # optional
-    articles: [Article 99]
+    articles: [Article 99]        # the final answer should cite these
+    retrieval: []                 # search must find these (fines come from a tool)
     facts:
       - {kind: amount, value: 600000}
       - {kind: text, value: [six months, 6 months]}   # a list means any of these
@@ -38,11 +39,24 @@ The answer is not compared with the reference text as a whole. Each field checks
 |---|---|---|
 | `intent` | `analyze` node (triage) | The triage result is one of the listed values. |
 | `risk_category` | `classify_risk` tool | Exact match. `insufficient_information` means the system must not commit to a category. |
-| `articles` | RAG subgraph; final answer | Recall: each provision appears in the retrieved evidence. Citation: the answer cites it. Article or annex level, e.g. `Article 99`, `Annex III`. |
+| `articles` | Final answer; all evidence | Every provision a complete answer should cite, wherever the agent gets it (search or tools). Citation: the answer cites it. Evidence recall: it is among the evidence the agent collected. Article or annex level, e.g. `Article 99`, `Annex III`. |
+| `retrieval` | RAG retriever | The subset of `articles` that search is responsible for: all of them except fines (Articles 99, 101) and application dates (Article 113), which the `calculate_fine` and `get_deadline` tools supply. Recall@5 of search results. |
 | `facts` | Final answer | Each value appears in the answer. Amounts are normalised to numbers (`€60 million`, `EUR 60,000,000` and `60 000 000` all match `60000000`); dates are matched in common formats; text is matched case-insensitively. |
 | `must_not` | Final answer | None of these values appears; typically pre-amendment dates or the wrong fine tier. |
 
 The `reference` answer is used when reviewing failures by hand, and optionally by an LLM judge for completeness and faithfulness. The judge is the same local model, so its scores are biased and reported only as a secondary result.
+
+## Running the evaluations
+
+| Command | Component | Labels used |
+|---|---|---|
+| `aiact eval retrieval [--set dev\|test] [--rerank] [--regenerate-queries]` | Retriever | `retrieval` |
+| _planned:_ `aiact eval triage`, `aiact eval plan`, `aiact eval classify` | Single nodes and tools | `intent`, tools, `risk_category` |
+| _planned:_ `aiact eval agent` | Full workflow | `articles`, `facts`, `must_not` |
+
+Reports go to `docs/results/<evaluation>_<set>.md` and `.json`.
+
+The retriever is scored in two query modes: the question text as the query (a fixed baseline), and the search queries the planner wrote for the question. The planner's queries are kept in a committed snapshot (`eval/queries/planner_<set>.json`), regenerated only with `--regenerate-queries`, so that a change in the planner cannot silently change the retriever's score. The report warns when the prompts have changed since the snapshot.
 
 ## Ground truth
 
