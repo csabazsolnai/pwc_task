@@ -128,7 +128,7 @@ Every value in the fine and deadline tables cites its article, and a unit test c
 ## 7. Ingestion and reproducibility
 
 - `aiact download`: pinned CELEX IDs → `data/raw/`; checksum of extracted text and article/annex counts verified. A compressed snapshot is committed as fallback (reuse notice to check).
-- `aiact ingest`: parse → chunk (article paragraph or annex point, ~200–500 tokens, with header "Article 6 – Classification rules…, para 3") → embed → upsert. Idempotent; metadata: article, paragraph, title, chapter, amended, language, URL.
+- `aiact ingest`: parse → chunk → embed → upsert. Chunks follow the act's structure (paragraph, annex point or section; long provisions split at their list items into ~150-token pieces) with a heading such as "Article 5(1), points (c)–(e) — Prohibited AI practices". At answer time the surrounding article is read ("search small, read big"); see `docs/decisions.md`, entry 4. Idempotent; metadata: article, paragraph, title, chapter, amended, language.
 - Pinned: `poetry.lock`, image tags, model revisions. Temperature 0, fixed seeds.
 - `docker compose up` runs ingest once, then api and ui. Final check: fresh clone on a clean Docker state.
 

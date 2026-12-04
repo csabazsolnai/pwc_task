@@ -10,6 +10,8 @@ dependencies = [
     "pydantic-settings (>=2.6,<3.0)",
     "click (>=8.1,<9.0)",
     "openai (>=1.50)",
+    "httpx (>=0.29.0,<0.30.0)",
+    "lxml (>=6.2.1,<7.0.0)",
 ]
 
 [project.scripts]
@@ -21,6 +23,8 @@ packages = [{ include = "aiact", from = "src" }]
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3"
 ruff = "^0.8"
+tokenizers = "^0.23.3"
+huggingface-hub = "^2.6.0"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

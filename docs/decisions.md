@@ -40,3 +40,15 @@ Two problems remain:
 2. **Intent for "do we need to tell customers it's an AI?"** is `simple` rather than the expected `complex`. A single Article 50 lookup answers it, so the simple path is acceptable here; the expectation is left strict to keep track of it.
 
 Caveat: five questions are enough to catch gross problems, not to tune prompts. The 15-question evaluation set, written separately, is the real test of whether these prompt changes generalise.
+
+## 4. Parser lost 10% of the text; chunking along the act's structure (M1)
+
+**Problem:** the first parser kept only the numbered block of each paragraph. In the EUR-Lex XHTML, a paragraph often continues in unnumbered sibling blocks (further subparagraphs), and annex points are followed by unnumbered text. These were silently dropped: about 6,000 of 60,000 words (Article 43 kept 437 of its 1,071 words). It was found by comparing word counts of the parsed provisions with the source, per article.
+
+**Fix:** each numbered paragraph or point now takes all following siblings up to the next number. A test (`test_no_text_is_lost`) now checks the totals. Annexes use four different layouts (sections with headings, numbered points, unnumbered bullets, plain text), each handled explicitly, and lists are kept as indented lines instead of being flattened.
+
+**Corpus after the fix** (`docs/results/corpus_stats.md`): 635 provisions (571 article paragraphs, 64 annex points or sections), about 76,000 tokens with the Qwen tokenizer; 103 provisions changed by Regulation (EU) 2026/1744. Paragraphs are short (median 73 tokens), a few are very long (Article 3, the definitions, about 3,700).
+
+**Chunking decision: search small, read big.** Chunks follow the act's structure, not a fixed window: one chunk per paragraph, annex point or section. Provisions over 400 tokens are split at their top-level list items into pieces of about 150 tokens, repeating the opening line (Article 3 becomes 2–3 definitions per chunk; Article 5(1) a few prohibited practices per chunk). Each chunk is embedded with a heading such as "Article 5(1), points (c)–(e) — Prohibited AI practices". Result: 738 chunks, median 109 tokens (bge-m3), maximum 626. Chunks are used for search and reranking; the model reads the whole surrounding article (up to about 1,500 tokens, otherwise neighbouring chunks), with the matched part marked for precise citations.
+
+**Context budget:** the model supports 262k tokens, but vLLM is configured for 16k per request, and the GPU's KV cache holds about 111k tokens across concurrent requests. Sending the whole act (~76k tokens) in every prompt would allow about one request at a time and make every call slow, so retrieval is needed even for a corpus this small. About 14k tokens per answer are available for evidence.

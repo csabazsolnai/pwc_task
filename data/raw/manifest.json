@@ -1,0 +1,15 @@
+{
+  "ai_act_en": {
+    "key": "ai_act_en",
+    "celex": "02024R1689-20260727",
+    "language": "eng",
+    "title": "Regulation (EU) 2024/1689 (Artificial Intelligence Act), consolidated text of 27 July 2026, incorporating Regulation (EU) 2026/1744",
+    "url": "http://publications.europa.eu/resource/celex/02024R1689-20260727",
+    "file": "02024R1689-20260727_eng.xhtml.gz",
+    "fetched_at": "2026-12-04T15:56:09+00:00",
+    "raw_sha256": "5e7719f77e8a606b257dc25958ee3222c4383300a5a34270a5b850a2ce8b8715",
+    "text_sha256": "e94970f293b21a503746defcd4139b038c2774ab67521b4be26e1c5136923961",
+    "articles": 119,
+    "annexes": 14
+  }
+}
