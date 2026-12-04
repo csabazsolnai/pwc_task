@@ -4,11 +4,12 @@
 
 | Method | Question as query: hit@5 | recall@5 | recall@10 | MRR@10 | Latency per query |
 |---|---|---|---|---|---|
-| keyword (ts_rank) | 0.86 | 0.86 | 0.88 | 0.76 | 3 ms |
-| keyword (BM25) | 0.93 | 0.93 | 0.95 | 0.86 | 3 ms |
+| keyword (ts_rank) | 0.86 | 0.86 | 0.88 | 0.76 | 13 ms |
+| keyword (BM25) | 0.93 | 0.93 | 0.95 | 0.86 | 2 ms |
 | dense | 0.93 | 0.93 | 0.93 | 0.89 | 47 ms |
-| hybrid | 0.90 | 0.90 | 0.93 | 0.88 | 49 ms |
-| hybrid, 1 chunk/article | 0.95 | 0.95 | 0.95 | 0.90 | 50 ms |
+| hybrid | 0.90 | 0.90 | 0.93 | 0.88 | 46 ms |
+| hybrid, 1 chunk/article | 0.95 | 0.95 | 0.95 | 0.90 | 45 ms |
+| RAG subgraph (graded, rewrites) | 0.93 | 0.93 | 0.93 | 0.90 | 510 ms |
 
 ## Per query (hybrid, 1 chunk/article)
 

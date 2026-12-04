@@ -20,7 +20,7 @@
       "planner_mode": {
         "recall@5": 0.5833333333333334
       },
-      "latency_ms": 3.09642199499649,
+      "latency_ms": 13.1075854988012,
       "per_question": {
         "dev-01": {
           "question_mode_recall@5": 1.0,
@@ -144,7 +144,7 @@
       "planner_mode": {
         "recall@5": 0.6833333333333333
       },
-      "latency_ms": 2.1088260000396986,
+      "latency_ms": 1.708693500404479,
       "per_question": {
         "dev-01": {
           "question_mode_recall@5": 0.0,
@@ -268,7 +268,7 @@
       "planner_mode": {
         "recall@5": 0.7166666666666667
       },
-      "latency_ms": 54.362429000320844,
+      "latency_ms": 52.49591450046864,
       "per_question": {
         "dev-01": {
           "question_mode_recall@5": 1.0,
@@ -392,7 +392,7 @@
       "planner_mode": {
         "recall@5": 0.7166666666666667
       },
-      "latency_ms": 58.06922549891169,
+      "latency_ms": 52.146313500998076,
       "per_question": {
         "dev-01": {
           "question_mode_recall@5": 1.0,
@@ -516,7 +516,7 @@
       "planner_mode": {
         "recall@5": 0.75
       },
-      "latency_ms": 57.99875500088092,
+      "latency_ms": 50.17473049883847,
       "per_question": {
         "dev-01": {
           "question_mode_recall@5": 1.0,
@@ -626,6 +626,98 @@
             "Article 52(5)",
             "Article 3",
             "Article 55(1)"
+          ]
+        }
+      }
+    },
+    "RAG subgraph (graded, rewrites)": {
+      "question_mode": {
+        "hit@5": 0.9,
+        "recall@5": 0.7833333333333333,
+        "recall@10": 0.7833333333333333,
+        "mrr@10": 0.9
+      },
+      "planner_mode": {
+        "recall@5": 0.75
+      },
+      "latency_ms": 558.6895554952207,
+      "per_question": {
+        "dev-01": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 3"
+          ]
+        },
+        "dev-02": {
+          "question_mode_recall@5": 0.0,
+          "planner_mode_recall@5": 0.3333333333333333,
+          "found": [
+            "Article 99"
+          ]
+        },
+        "dev-04": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 50"
+          ]
+        },
+        "dev-06": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 0.0,
+          "found": [
+            "Article 5",
+            "Article 3",
+            "Annex III"
+          ]
+        },
+        "dev-09": {
+          "question_mode_recall@5": 0.5,
+          "planner_mode_recall@5": 0.5,
+          "found": [
+            "Article 26"
+          ]
+        },
+        "dev-11": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 2"
+          ]
+        },
+        "dev-12": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 5"
+          ]
+        },
+        "dev-13": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 4",
+            "Article 3"
+          ]
+        },
+        "dev-14": {
+          "question_mode_recall@5": 1.0,
+          "planner_mode_recall@5": 1.0,
+          "found": [
+            "Article 53",
+            "Article 54",
+            "Article 55",
+            "Article 111",
+            "Article 52"
+          ]
+        },
+        "dev-15": {
+          "question_mode_recall@5": 0.3333333333333333,
+          "planner_mode_recall@5": 0.6666666666666666,
+          "found": [
+            "Article 25",
+            "Article 3"
           ]
         }
       }

@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     retrieval_candidates: int = 20  # per method, before fusion
     retrieval_rerank: bool = False  # +0.02 recall at ~7 s per query on CPU (docs/decisions.md)
 
+    rag_max_attempts: int = 2  # searches per piece of information (first try + 1 rewrite)
+    rag_grader: str = "llm"  # "llm" (grade results, drop irrelevant ones) or "none"
+
 
 @lru_cache
 def get_settings() -> Settings:

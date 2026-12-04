@@ -129,6 +129,7 @@ def eval_group() -> None:
 @eval_group.command(name="retrieval")
 @click.option("--set", "set_name", default="dev", show_default=True, help="dev, test or a path.")
 @click.option("--rerank", is_flag=True, help="Also evaluate the reranker (slow on CPU).")
+@click.option("--subgraph", is_flag=True, help="Also evaluate the RAG subgraph (needs the LLM).")
 @click.option(
     "--regenerate-queries", is_flag=True, help="Ask the planner again for its search queries."
 )
@@ -138,7 +139,9 @@ def eval_group() -> None:
     default=Path("docs/results"),
     show_default=True,
 )
-def eval_retrieval(set_name: str, rerank: bool, regenerate_queries: bool, out_dir: Path) -> None:
+def eval_retrieval(
+    set_name: str, rerank: bool, subgraph: bool, regenerate_queries: bool, out_dir: Path
+) -> None:
     """Score the retriever against each question's `retrieval` labels."""
     import json
 
@@ -146,7 +149,9 @@ def eval_retrieval(set_name: str, rerank: bool, regenerate_queries: bool, out_di
     from aiact.eval.dataset import load_set
 
     name, questions = load_set(set_name)
-    result = retrieval.run(name, questions, rerank=rerank, regenerate=regenerate_queries)
+    result = retrieval.run(
+        name, questions, rerank=rerank, regenerate=regenerate_queries, subgraph=subgraph
+    )
     text = retrieval.report(result)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"retrieval_{name}.md").write_text(text, encoding="utf-8")

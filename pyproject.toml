@@ -17,6 +17,7 @@ dependencies = [
     "psycopg[binary] (>=3.2)",
     "pgvector (>=0.3)",
     "pyyaml (>=6)",
+    "langgraph (>=1.0)",
 ]
 
 [project.scripts]

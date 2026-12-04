@@ -4,11 +4,12 @@
 
 | Method | Question as query: hit@5 | recall@5 | recall@10 | MRR@10 | Planner queries: recall@5 | Latency per query |
 |---|---|---|---|---|---|---|
-| keyword (ts_rank) | 0.90 | 0.78 | 0.87 | 0.66 | 0.58 | 3 ms |
+| keyword (ts_rank) | 0.90 | 0.78 | 0.87 | 0.66 | 0.58 | 13 ms |
 | keyword (BM25) | 0.80 | 0.68 | 0.78 | 0.57 | 0.68 | 2 ms |
-| dense | 0.90 | 0.78 | 0.82 | 0.82 | 0.72 | 54 ms |
-| hybrid | 0.90 | 0.78 | 0.83 | 0.75 | 0.72 | 58 ms |
-| hybrid, 1 chunk/article | 0.90 | 0.78 | 0.83 | 0.75 | 0.75 | 58 ms |
+| dense | 0.90 | 0.78 | 0.82 | 0.82 | 0.72 | 52 ms |
+| hybrid | 0.90 | 0.78 | 0.83 | 0.75 | 0.72 | 52 ms |
+| hybrid, 1 chunk/article | 0.90 | 0.78 | 0.83 | 0.75 | 0.75 | 50 ms |
+| RAG subgraph (graded, rewrites) | 0.90 | 0.78 | 0.78 | 0.90 | 0.75 | 559 ms |
 
 Planner queries: snapshot `eval/queries/planner_dev.json` generated 2026-12-04T17:41:09+00:00 with qwen3.5-9b (prompts f7ed5f14910a); 1.5 queries per question.
 

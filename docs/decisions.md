@@ -124,3 +124,19 @@ Time-boxed to one evening; the agent is the priority.
 The generated questions close most of the vocabulary gap for user-phrased queries, which matters for the simple path (one search, no planner) and for query rewriting; for already-focused queries they are neutral (the 0.03 drop is one question). Remaining misses on the 42-query set: Article 85 ("complain to an authority") and Annex I ("which product safety laws").
 
 **Not done, and why:** the reranker on GPU (moved to the load-test phase as an optimization), cross-reference expansion and definition lookup (smaller expected gains than the agent work still to do).
+
+## 8. The RAG subgraph: LLM grading trades a little recall for much less noise (M1)
+
+The subgraph (`src/aiact/rag/graph.py`): `prepare_query → retrieve → grade → (rewrite and retry | expand)`. The grader marks which results are relevant and whether they suffice; irrelevant results are dropped; weak results trigger one rewritten query in the Act's vocabulary; relevant chunks are expanded to their articles. Its control flow is unit-tested with a scripted LLM and fake search (`tests/test_rag_graph.py`).
+
+Measured as a retrieval method (`aiact eval retrieval --subgraph`):
+
+| | Hybrid, 1 chunk/article | RAG subgraph |
+|---|---|---|
+| 42 search queries: recall@5 / MRR | 0.95 / 0.90 | 0.93 / 0.90 |
+| Development set, question as query: recall@5 / MRR | 0.78 / 0.75 | 0.78 / 0.90 |
+| Development set, planner queries: recall@5 | 0.75 | 0.75 |
+| Passages per search | 5 | ~2 (1.8–2.1) |
+| Latency per search | ~50 ms | ~0.5 s |
+
+The grader removes about 60% of the passages the answering model would read, keeps recall within one query (it dropped Article 57 for "What is an AI regulatory sandbox?", keeping the definition in Article 3 instead), and puts relevant results first. The cost is one LLM call per search. Kept on; `RAG_GRADER=none` switches it off, for an ablation and as a load-test lever. Known grader error: for "Can individuals complain to an authority?" it accepted Article 89(2) (complaints by downstream providers) as sufficient, so no retry happened.

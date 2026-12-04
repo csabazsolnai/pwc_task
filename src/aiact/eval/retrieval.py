@@ -27,6 +27,7 @@ import psycopg
 
 from aiact.config import get_settings
 from aiact.eval.dataset import EVAL_DIR, ArticleKey, Question, parse_ref
+from aiact.index.store import StoredChunk
 from aiact.rag import retrieve
 from aiact.rag.retrieve import Hit
 
@@ -48,6 +49,40 @@ METHODS: dict[str, Method] = {
         conn, q, k, distinct_articles=True
     ),
 }
+
+
+def _subgraph_method() -> Method:
+    """The full RAG subgraph (search, LLM grading, rewrite on weak results)."""
+    from aiact.rag.graph import build_rag_graph
+
+    graph = build_rag_graph()
+
+    def run_subgraph(conn, query, k):
+        out = graph.invoke({"query": query})
+        return [
+            Hit(
+                StoredChunk(
+                    p.ref,
+                    0,
+                    p.ref,
+                    p.kind,
+                    p.number,
+                    None,
+                    None,
+                    p.title,
+                    None,
+                    p.amended,
+                    p.ref,
+                    "",
+                ),
+                p.score,
+            )  # fmt: skip
+            for p in out["evidence"]
+        ][:k]
+
+    return run_subgraph
+
+
 RERANK_METHOD: dict[str, Method] = {
     "hybrid + rerank": lambda conn, q, k: retrieve.with_rerank(conn, q, k),
 }
@@ -157,9 +192,17 @@ class Result:
     snapshot: dict
 
 
-def run(set_name: str, questions: list[Question], rerank: bool, regenerate: bool) -> Result:
+def run(
+    set_name: str,
+    questions: list[Question],
+    rerank: bool,
+    regenerate: bool,
+    subgraph: bool = False,
+) -> Result:
     questions = [q for q in questions if q.expected.retrieval]
     methods = METHODS | (RERANK_METHOD if rerank else {})
+    if subgraph:
+        methods = methods | {"RAG subgraph (graded, rewrites)": _subgraph_method()}
     # The retrieval set already consists of search queries; planner mode applies to the
     # question sets only.
     snapshot = (
@@ -208,7 +251,7 @@ def _mean(scores: dict[str, Score], attr: str) -> float:
 def report(result: Result) -> str:
     snap = result.snapshot
     planner = bool(snap["queries"])  # the retrieval set has no planner queries
-    best = next(m for m in reversed(result.methods) if "rerank" not in m)
+    best = "hybrid, 1 chunk/article"
     head = "| Method | Question as query: hit@5 | recall@5 | recall@10 | MRR@10 |"
     head += " Planner queries: recall@5 |" if planner else ""
     lines = [
