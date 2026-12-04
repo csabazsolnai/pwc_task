@@ -75,16 +75,41 @@ def rrf(rankings: dict[str, list[StoredChunk]], k: int) -> list[Hit]:
     return sorted(hits.values(), key=lambda h: -h.score)[:k]
 
 
-def hybrid(conn: psycopg.Connection, query: str, k: int, candidates: int = 20) -> list[Hit]:
+def one_per_article(hits: list[Hit]) -> list[Hit]:
+    """Keep the best-ranked chunk of each article or annex.
+
+    The agent reads the whole surrounding article anyway, so further chunks of the same
+    article only take slots from other provisions (dev set: 4 of 5 slots were Article
+    5(1) for one query; recall 0.71 -> 0.74 with this).
+    """
+    seen: set[tuple[str, str]] = set()
+    out = []
+    for hit in hits:
+        key = (hit.chunk.kind, hit.chunk.number)
+        if key not in seen:
+            seen.add(key)
+            out.append(hit)
+    return out
+
+
+def hybrid(
+    conn: psycopg.Connection,
+    query: str,
+    k: int,
+    candidates: int = 20,
+    distinct_articles: bool = False,
+) -> list[Hit]:
     """Exact lookup, keyword and dense search, fused. Explicitly named provisions come first."""
     named = exact(conn, query, candidates)
     fused = rrf(
         {"keyword": keyword(conn, query, candidates), "dense": dense(conn, query, candidates)},
-        candidates,
+        2 * candidates,
     )
     named_ids = {c.id for c in named}
     hits = [Hit(c, 1.0, ["exact"]) for c in named]
     hits += [h for h in fused if h.chunk.id not in named_ids]
+    if distinct_articles:
+        hits = one_per_article(hits)
     return hits[:k]
 
 

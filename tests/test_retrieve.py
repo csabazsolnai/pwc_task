@@ -30,3 +30,14 @@ def test_bm25_terms_parse_tsvector_text():
     from aiact.index.bm25 import _terms
 
     assert _terms("'ai':1,7 'system':2 'provid':5") == {"ai": 2, "system": 1, "provid": 1}
+
+
+def test_one_per_article_keeps_best_chunk_of_each_article():
+    from aiact.rag.retrieve import Hit, one_per_article
+
+    first, second = _chunk("Article 5(1)#1"), _chunk("Article 5(1)#2")
+    other = StoredChunk(
+        "Article 50(3)#1", 0, "", "article", "50", None, None, "", None, False, "", ""
+    )
+    hits = one_per_article([Hit(first, 3.0), Hit(second, 2.0), Hit(other, 1.0)])
+    assert [h.chunk.id for h in hits] == ["Article 5(1)#1", "Article 50(3)#1"]

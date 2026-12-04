@@ -32,6 +32,9 @@ METHODS: dict[str, Callable] = {
     "keyword (BM25)": lambda conn, q, k: _as_hits(retrieve.keyword(conn, q, k)),
     "dense": lambda conn, q, k: _as_hits(retrieve.dense(conn, q, k)),
     "hybrid": lambda conn, q, k: retrieve.hybrid(conn, q, k),
+    "hybrid, 1 chunk/article": lambda conn, q, k: retrieve.hybrid(
+        conn, q, k, distinct_articles=True
+    ),
     "hybrid + rerank": lambda conn, q, k: retrieve.with_rerank(conn, q, k),
 }
 

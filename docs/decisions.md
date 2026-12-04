@@ -78,3 +78,18 @@ Measured on the 13 development questions that list expected provisions (`scripts
 - For dev-11 the planner produced a looping query ("Article 2(2) Article 2(3) … Article 2(11) 2"). Separately, one planning call earlier ran away for ~7,500 tokens inside a JSON string: guided decoding guarantees the format, not the length. Every call now has a token limit (truncation raises an error) and text fields have maximum lengths in the schema, which the decoder enforces.
 
 Caveat: 13 questions; one question moves recall by ~0.08, so only large differences mean anything.
+
+**Follow-up: is 0.71 recall good enough?** Every expected provision missed with the planner's queries was traced (query, top 5, rank of the expected provision):
+
+| Missed | Cause | Covered by |
+|---|---|---|
+| dev-02: Articles 99, 113 | No query asked: fines and dates are tool steps | `calculate_fine`, `get_deadline` |
+| dev-14: Article 113 | No query asked: dates are a tool step | `get_deadline` |
+| dev-09: Annex III | No query asked: the risk category is a tool step | `classify_risk` |
+| dev-15: Article 16 | Query asked about deployer duties; the answer is that the user became a provider. Fixed by the change below | — |
+| dev-07: Article 113 | Vocabulary: the question says "postponed", Article 113 only lists dates (rank > 50) | `get_deadline`; query rewriting |
+| dev-06: Article 5 | The plan had no search step; with the raw question, Article 5 ranks 14th behind four other emotion-recognition provisions (Articles 3, 50(3), Annex III point 1) | search step added in code; query rewriting |
+
+So the metric understates retrieval: it expects every provision the final answer should cite, including those the tools supply. Where a query asked for a topic, retrieval found the right article in all cases but one (dev-06), and that miss shows the real limit of similarity search on a law: many provisions are about the same topic, and which one *decides* the question is a reasoning step, not a similarity one.
+
+One genuine improvement came out of it: four of five slots for one query were chunks of Article 5(1). Since the whole article is read anyway, the top results now keep one chunk per article: 0.71 → 0.74 (dev-15 complete). Taking 8 articles instead of 5 added nothing. The end-to-end evaluation, which also credits provisions cited from tool results, is the measure that matters.
