@@ -17,6 +17,10 @@ class StructuredResult[T: BaseModel]:
     completion_tokens: int
 
 
+class LLMOutputTruncated(RuntimeError):
+    """The model hit the token limit before finishing its structured output."""
+
+
 class LLM:
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
@@ -27,15 +31,25 @@ class LLM:
         )
 
     def structured[T: BaseModel](
-        self, system: str, user: str, schema: type[T], thinking: bool = False
+        self,
+        system: str,
+        user: str,
+        schema: type[T],
+        thinking: bool = False,
+        max_tokens: int = 1024,
     ) -> StructuredResult[T]:
-        """Ask for output matching `schema`; vLLM's guided decoding guarantees valid JSON."""
+        """Ask for output matching `schema`; vLLM's guided decoding guarantees valid JSON.
+
+        Guided decoding constrains the format but not the length: without a token limit a
+        model can loop inside a JSON string until the context is full (seen in M1).
+        """
         start = time.perf_counter()
         response = self.client.chat.completions.create(
             model=self.settings.llm_served_name,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
             temperature=self.settings.llm_temperature,
             seed=self.settings.llm_seed,
+            max_tokens=max_tokens,
             response_format={
                 "type": "json_schema",
                 "json_schema": {"name": schema.__name__, "schema": schema.model_json_schema()},
@@ -43,6 +57,8 @@ class LLM:
             extra_body={"chat_template_kwargs": {"enable_thinking": thinking}},
         )
         latency = time.perf_counter() - start
+        if response.choices[0].finish_reason == "length":
+            raise LLMOutputTruncated(f"{schema.__name__} output exceeded {max_tokens} tokens")
         value = schema.model_validate_json(response.choices[0].message.content or "")
         usage = response.usage
         return StructuredResult(

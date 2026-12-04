@@ -12,6 +12,10 @@ dependencies = [
     "openai (>=1.50)",
     "httpx (>=0.29.0,<0.30.0)",
     "lxml (>=6.2.1,<7.0.0)",
+    "torch (>=2.9)",
+    "sentence-transformers (>=5)",
+    "psycopg[binary] (>=3.2)",
+    "pgvector (>=0.3)",
 ]
 
 [project.scripts]
@@ -20,11 +24,22 @@ aiact = "aiact.cli:cli"
 [tool.poetry]
 packages = [{ include = "aiact", from = "src" }]
 
+# The embedder and reranker run on CPU: the CPU build of torch keeps the image small
+# and leaves the GPU to vLLM.
+[[tool.poetry.source]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+priority = "explicit"
+
+[tool.poetry.dependencies]
+torch = { source = "pytorch-cpu" }
+
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3"
 ruff = "^0.8"
 tokenizers = "^0.23.3"
 huggingface-hub = "^2.6.0"
+pyyaml = "^6.0.4"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

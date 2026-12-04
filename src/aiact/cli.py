@@ -65,3 +65,30 @@ def show(refs: tuple[str, ...], raw_dir: Path, out: Path | None) -> None:
         if not matches:
             raise click.ClickException(f"no provision matches {ref!r}")
         click.echo("\n".join(_format(p) for p in matches))
+
+
+@cli.command()
+@click.option(
+    "--raw-dir", type=click.Path(path_type=Path), default=Path("data/raw"), show_default=True
+)
+@click.option("--force", is_flag=True, help="Rebuild even if the index is up to date.")
+def ingest(raw_dir: Path, force: bool) -> None:
+    """Parse, chunk, embed and index the corpus in Postgres."""
+    import time
+
+    from aiact.corpus.chunk import chunk
+    from aiact.corpus.download import load_manifest
+    from aiact.index import store
+    from aiact.index.models import embed
+
+    chunks = chunk(parse(read_raw(raw_dir, AI_ACT_EN)))
+    fingerprint = store.fingerprint(load_manifest(raw_dir)[AI_ACT_EN.key]["text_sha256"], chunks)
+    with store.connect() as conn:
+        if not force and store.current_fingerprint(conn) == fingerprint:
+            click.echo(f"index up to date ({store.count(conn)} chunks)")
+            return
+        start = time.perf_counter()
+        vectors = embed([c.embedding_text for c in chunks])
+        click.echo(f"embedded {len(chunks)} chunks in {time.perf_counter() - start:.0f} s")
+        store.rebuild(conn, chunks, vectors, fingerprint)
+        click.echo(f"indexed {store.count(conn)} chunks")

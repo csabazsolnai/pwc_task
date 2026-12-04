@@ -22,7 +22,8 @@ class Profile(BaseModel):
         description="The user's role under the AI Act, if stated or clearly implied."
     )
     system_description: str | None = Field(
-        description="What the AI system does, in the user's words. Null if no system is described."
+        max_length=500,
+        description="What the AI system does, in the user's words. Null if no system is described.",
     )
     annual_turnover_eur: float | None = Field(
         description="Total worldwide annual turnover in euros, if stated. Null otherwise."
@@ -49,15 +50,15 @@ class Analysis(BaseModel):
 
 class RagSearchStep(BaseModel):
     tool: Literal["rag_search"]
-    query: str = Field(description="A focused search query for the AI Act text.")
-    purpose: str
+    query: str = Field(max_length=200, description="A focused search query for the AI Act text.")
+    purpose: str = Field(max_length=200)
 
 
 class ClassifyRiskStep(BaseModel):
     tool: Literal["classify_risk"]
-    description: str = Field(description="The AI system and how it is used.")
+    description: str = Field(max_length=500, description="The AI system and how it is used.")
     role: Role
-    purpose: str
+    purpose: str = Field(max_length=200)
 
 
 class GetDeadlineStep(BaseModel):
@@ -65,7 +66,7 @@ class GetDeadlineStep(BaseModel):
     category: RiskCategory | Literal["general_purpose_ai", "from_classification"] = Field(
         description="Which rules apply when. Use from_classification after a classify_risk step."
     )
-    purpose: str
+    purpose: str = Field(max_length=200)
 
 
 class CalculateFineStep(BaseModel):
@@ -73,7 +74,7 @@ class CalculateFineStep(BaseModel):
     violation: Literal[
         "prohibited_practice", "other_obligation", "incorrect_information", "from_classification"
     ]
-    purpose: str
+    purpose: str = Field(max_length=200)
 
 
 Step = Annotated[

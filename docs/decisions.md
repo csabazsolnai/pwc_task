@@ -52,3 +52,29 @@ Caveat: five questions are enough to catch gross problems, not to tune prompts. 
 **Chunking decision: search small, read big.** Chunks follow the act's structure, not a fixed window: one chunk per paragraph, annex point or section. Provisions over 400 tokens are split at their top-level list items into pieces of about 150 tokens, repeating the opening line (Article 3 becomes 2–3 definitions per chunk; Article 5(1) a few prohibited practices per chunk). Each chunk is embedded with a heading such as "Article 5(1), points (c)–(e) — Prohibited AI practices". Result: 738 chunks, median 109 tokens (bge-m3), maximum 626. Chunks are used for search and reranking; the model reads the whole surrounding article (up to about 1,500 tokens, otherwise neighbouring chunks), with the matched part marked for precise citations.
 
 **Context budget:** the model supports 262k tokens, but vLLM is configured for 16k per request, and the GPU's KV cache holds about 111k tokens across concurrent requests. Sending the whole act (~76k tokens) in every prompt would allow about one request at a time and make every call slow, so retrieval is needed even for a corpus this small. About 14k tokens per answer are available for evidence.
+
+## 5. Retrieval: BM25 instead of Postgres ranking, hybrid search, no reranker in the MVP (M1)
+
+Measured on the 13 development questions that list expected provisions (`scripts/eval_retrieval.py`, `scripts/eval_retrieval_planned.py`; reports in `docs/results/m1_*`). Recall is at article/annex level, top 5 chunks per query.
+
+**Keyword search needed real BM25.** Postgres `ts_rank` has no inverse document frequency, so matches on "AI" or "system" (present in most chunks) counted as much as rare terms. With it, the hybrid scored *below* dense search alone: reciprocal rank fusion rewards chunks that both lists rank, and the weak keyword list pulled in noise (Article 25(4) at keyword rank 2 + dense rank 5 outscored Article 50(1) at dense rank 1). Keyword search is now BM25, computed in memory over Postgres' stemmed lexemes (~740 chunks): recall@10 0.35 → 0.53, MRR 0.30 → 0.45.
+
+**The query matters more than the method.** Using the question text as the query, dense search alone was best (recall@5 0.55); four questions failed with every method because their wording does not match the law's ("What counts as an AI system?" puts the definition at rank 19; "definition of an AI system" at rank 1). With the planner's focused queries (1.5 per question):
+
+| Method | Question as query | Planner queries |
+|---|---|---|
+| keyword (ts_rank) | 0.34 | 0.49 |
+| keyword (BM25) | 0.36 | 0.67 |
+| dense | 0.55 | 0.50 |
+| hybrid (BM25 + dense + exact article lookup) | 0.55 | **0.71** |
+| hybrid + reranker | 0.55 | 0.73 |
+
+**Decision:** hybrid retrieval. The planner's queries often name articles ("Article 3(1)") or use the law's terms, which exact lookup and BM25 catch and dense search misses.
+
+**Reranker off by default.** bge-reranker-v2-m3 on CPU takes 6.7 s per query (20 candidates; still 1.9 s with 10 candidates of 256 tokens) for +0.02 recall. The agent searches several times per question, so this would dominate latency. Kept as a setting (`RETRIEVAL_RERANK`); moving it to the GPU is a candidate optimization for the load-test phase.
+
+**Planner problems seen here, to handle in the graph:**
+- For dev-06 ("can we use emotion recognition on staff?") the plan had no `rag_search` step despite the prompt rule, so nothing would be retrieved to cite. The graph will add a search step to any plan without one (rule enforced in code, as with the fine tier in entry 3).
+- For dev-11 the planner produced a looping query ("Article 2(2) Article 2(3) … Article 2(11) 2"). Separately, one planning call earlier ran away for ~7,500 tokens inside a JSON string: guided decoding guarantees the format, not the length. Every call now has a token limit (truncation raises an error) and text fields have maximum lengths in the schema, which the decoder enforces.
+
+Caveat: 13 questions; one question moves recall by ~0.08, so only large differences mean anything.

@@ -15,6 +15,19 @@ class Settings(BaseSettings):
     llm_seed: int = 0
     llm_timeout_s: float = 120.0
 
+    database_url: str = "postgresql://aiact:aiact@localhost:5433/aiact"
+
+    embedding_model: str = "BAAI/bge-m3"
+    embedding_revision: str = "5617a9f61b028005a4858fdac845db406aefb181"
+    embedding_dim: int = 1024
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_revision: str = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    device: str = "cpu"  # embedder and reranker; the GPU is left to vLLM
+
+    retrieval_k: int = 5  # chunks per search query
+    retrieval_candidates: int = 20  # per method, before fusion
+    retrieval_rerank: bool = False  # +0.02 recall at ~7 s per query on CPU (docs/decisions.md)
+
 
 @lru_cache
 def get_settings() -> Settings:
