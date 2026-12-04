@@ -1,0 +1,199 @@
+{
+  "meta": {
+    "description": "Levels 1:20,4:100,8:100; questions from the dev, test and retrieval sets (shuffled, seed 0); one RTX 4090 shared by vLLM (Qwen3.5-9B FP8); embedder on CPU."
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 20,
+      "errors": 0,
+      "wall_s": 293.90713613999833,
+      "throughput_per_min": 4.0829222990638705,
+      "latency_s": {
+        "mean": 14.694253130449216,
+        "p50": 14.241091492993291,
+        "p90": 24.718541576999996,
+        "p95": 27.139527095998346,
+        "p99": 28.615136711996456,
+        "max": 28.615136711996456
+      },
+      "latency_by_intent_p50_s": {
+        "complex": 23.96054721999826,
+        "simple": 12.178756465000333,
+        "out_of_scope": 1.173379447995103
+      },
+      "requests_by_intent": {
+        "complex": 6,
+        "simple": 13,
+        "out_of_scope": 1
+      },
+      "llm_calls_mean": 6.6,
+      "node_ms_mean": {
+        "synthesize": 7834.7,
+        "verify": 3146.0,
+        "analyze": 1191.55,
+        "tool: classify_risk": 1085.85,
+        "search: grade": 621.2,
+        "plan": 537.9,
+        "search: retrieval": 173.95,
+        "search: rewrite": 58.05,
+        "search: expand": 27.35,
+        "tool: calculate_fine": 2.2,
+        "tool: get_deadline": 1.25
+      },
+      "node_share": {
+        "analyze": 0.08116825613079019,
+        "plan": 0.036641689373297,
+        "search: rewrite": 0.0039543596730245234,
+        "search: retrieval": 0.011849455040871934,
+        "search: grade": 0.04231607629427793,
+        "search: expand": 0.0018630790190735695,
+        "synthesize": 0.5336989100817439,
+        "verify": 0.21430517711171662,
+        "tool: classify_risk": 0.07396798365122616,
+        "tool: get_deadline": 8.514986376021798e-05,
+        "tool: calculate_fine": 0.00014986376021798364
+      },
+      "vllm": {
+        "running_mean": 0.9484536082474226,
+        "running_max": 1.0,
+        "waiting_max": 0.0,
+        "kv_cache_max": 0.09282700421940926,
+        "generation_tokens_per_s": 63.86811759304828
+      },
+      "errors_detail": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 100,
+      "errors": 10,
+      "wall_s": 383.96428855200065,
+      "throughput_per_min": 14.063807913919247,
+      "latency_s": {
+        "mean": 16.037282374544155,
+        "p50": 15.746921702004329,
+        "p90": 24.949880590000248,
+        "p95": 28.325063857002533,
+        "p99": 30.877684138002223,
+        "max": 32.83645013900241
+      },
+      "latency_by_intent_p50_s": {
+        "simple": 14.423283069998433,
+        "complex": 22.490041717996064,
+        "out_of_scope": 1.2570071599984658
+      },
+      "requests_by_intent": {
+        "simple": 61,
+        "complex": 24,
+        "out_of_scope": 5
+      },
+      "llm_calls_mean": 6.622222222222222,
+      "node_ms_mean": {
+        "synthesize": 9317.422222222222,
+        "verify": 2826.4444444444443,
+        "analyze": 1405.0777777777778,
+        "search: grade": 847.5333333333333,
+        "tool: classify_risk": 695.6,
+        "plan": 586.1222222222223,
+        "search: retrieval": 218.06666666666666,
+        "search: rewrite": 91.41111111111111,
+        "search: expand": 30.433333333333334,
+        "tool: calculate_fine": 1.211111111111111,
+        "tool: get_deadline": 0.8222222222222222
+      },
+      "node_share": {
+        "analyze": 0.08770693564283302,
+        "search: rewrite": 0.005706010418826852,
+        "search: retrieval": 0.0136120287443656,
+        "search: grade": 0.0529042254439376,
+        "search: expand": 0.0018996915688789045,
+        "synthesize": 0.5816066299859968,
+        "verify": 0.17643064669274033,
+        "plan": 0.036586575374199015,
+        "tool: classify_risk": 0.043420332595142365,
+        "tool: calculate_fine": 7.559926287250843e-05,
+        "tool: get_deadline": 5.132427020702407e-05
+      },
+      "vllm": {
+        "running_mean": 3.7526315789473683,
+        "running_max": 4.0,
+        "waiting_max": 0.0,
+        "kv_cache_max": 0.240506329113924,
+        "generation_tokens_per_s": 203.87330120197973
+      },
+      "errors_detail": [
+        "HTTP 500",
+        "HTTP 500",
+        "ReadError",
+        "ReadError",
+        "HTTP 500"
+      ]
+    },
+    {
+      "concurrency": 8,
+      "requests": 100,
+      "errors": 6,
+      "wall_s": 276.8825122940034,
+      "throughput_per_min": 20.369650481975018,
+      "latency_s": {
+        "mean": 22.30242985479755,
+        "p50": 21.729403192999598,
+        "p90": 34.73611285100196,
+        "p95": 37.27095258200279,
+        "p99": 44.187020390003454,
+        "max": 50.130860271005076
+      },
+      "latency_by_intent_p50_s": {
+        "simple": 20.102933793001284,
+        "complex": 30.409778269000526,
+        "out_of_scope": 2.057407571002841
+      },
+      "requests_by_intent": {
+        "simple": 63,
+        "complex": 26,
+        "out_of_scope": 5
+      },
+      "llm_calls_mean": 6.9361702127659575,
+      "node_ms_mean": {
+        "synthesize": 12731.882978723404,
+        "verify": 4234.574468085107,
+        "analyze": 1854.0212765957447,
+        "search: grade": 1191.031914893617,
+        "tool: classify_risk": 1089.5531914893618,
+        "plan": 775.8404255319149,
+        "search: retrieval": 244.12765957446808,
+        "search: rewrite": 129.60638297872342,
+        "search: expand": 31.851063829787233,
+        "tool: get_deadline": 0.8617021276595744,
+        "tool: calculate_fine": 0.7872340425531915
+      },
+      "node_share": {
+        "analyze": 0.08319914603890087,
+        "search: rewrite": 0.005816082329335483,
+        "search: retrieval": 0.010955220987736243,
+        "search: grade": 0.053447519440647843,
+        "search: expand": 0.001429315480097713,
+        "synthesize": 0.5713428452353048,
+        "verify": 0.1900263950744471,
+        "plan": 0.03481581451170544,
+        "tool: classify_risk": 0.048893664943436055,
+        "tool: get_deadline": 3.866885567398622e-05,
+        "tool: calculate_fine": 3.532710271450593e-05
+      },
+      "vllm": {
+        "running_mean": 7.412408759124087,
+        "running_max": 8.0,
+        "waiting_max": 1.0,
+        "kv_cache_max": 0.3586497890295358,
+        "generation_tokens_per_s": 315.55652635152313
+      },
+      "errors_detail": [
+        "HTTP 500",
+        "ReadError",
+        "HTTP 500",
+        "HTTP 500",
+        "ReadError"
+      ]
+    }
+  ]
+}

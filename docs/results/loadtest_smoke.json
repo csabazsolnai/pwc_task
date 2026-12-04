@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "description": "Levels 2:6; questions from the dev, test and retrieval sets (shuffled, seed 0); one RTX 4090 shared by vLLM (Qwen3.5-9B FP8); embedder on CPU."
+  },
+  "levels": [
+    {
+      "concurrency": 2,
+      "requests": 6,
+      "errors": 0,
+      "wall_s": 43.14407520999521,
+      "throughput_per_min": 8.344135278083296,
+      "latency_s": {
+        "mean": 12.741878136667461,
+        "p50": 14.076549465004064,
+        "p90": 14.433201621002809,
+        "p95": 18.893192458999692,
+        "p99": 18.893192458999692,
+        "max": 18.893192458999692
+      },
+      "latency_by_intent_p50_s": {
+        "complex": 18.893192458999692,
+        "simple": 14.214247030999104,
+        "out_of_scope": 1.2070586010013358
+      },
+      "requests_by_intent": {
+        "complex": 1,
+        "simple": 4,
+        "out_of_scope": 1
+      },
+      "llm_calls_mean": 5.5,
+      "node_ms_mean": {
+        "synthesize": 8199.333333333334,
+        "verify": 2452.1666666666665,
+        "analyze": 1186.3333333333333,
+        "search: grade": 554.6666666666666,
+        "search: retrieval": 157.83333333333334,
+        "plan": 148.16666666666666,
+        "search: expand": 28.5,
+        "search: rewrite": 0.0
+      },
+      "node_share": {
+        "analyze": 0.09321390220266625,
+        "plan": 0.011641916136298159,
+        "search: rewrite": 0.0,
+        "search: retrieval": 0.012401456221680941,
+        "search: grade": 0.04358188627851549,
+        "search: expand": 0.0022393337000078573,
+        "synthesize": 0.644247138629161,
+        "verify": 0.1926743668316702
+      },
+      "vllm": {
+        "running_mean": 1.6744186046511629,
+        "running_max": 2.0,
+        "waiting_max": 0.0,
+        "kv_cache_max": 0.11814345991561181,
+        "generation_tokens_per_s": 104.32228035727209
+      },
+      "errors_detail": []
+    }
+  ]
+}

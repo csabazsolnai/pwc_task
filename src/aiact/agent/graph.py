@@ -258,6 +258,8 @@ def build_agent_graph(llm: LLM | None = None, rag_graph=None):
                 "args": result.args,
                 "error": result.error,
                 "evidence": [p.ref for p in evidence],
+                # the RAG subgraph's own steps, with timings
+                "steps": result.data.get("trace", []) if result.tool == "rag_search" else [],
             },
         }
 

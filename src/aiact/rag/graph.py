@@ -17,6 +17,7 @@ plus a short trace; the main graph never sees candidates or intermediate queries
 """
 
 import operator
+import time
 from collections.abc import Callable
 from typing import Annotated, TypedDict
 
@@ -169,11 +170,23 @@ def build_rag_graph(llm: LLM | None = None, max_attempts: int | None = None):
             "trace": [{"step": "expand", "passages": [p.ref for p in evidence]}],
         }
 
+    def timed(fn: Callable) -> Callable:
+        """Add the node's duration to its trace entry (for the load test)."""
+
+        def wrapper(state: RagState) -> dict:
+            start = time.perf_counter()
+            update = fn(state)
+            ms = round((time.perf_counter() - start) * 1000)
+            update["trace"] = [entry | {"ms": ms} for entry in update.get("trace", [])]
+            return update
+
+        return wrapper
+
     graph = StateGraph(RagState, input_schema=RagInput, output_schema=RagOutput)
-    graph.add_node("prepare_query", prepare_query)
-    graph.add_node("retrieve", retrieve_node)
-    graph.add_node("grade", grade)
-    graph.add_node("expand", expand)
+    graph.add_node("prepare_query", timed(prepare_query))
+    graph.add_node("retrieve", timed(retrieve_node))
+    graph.add_node("grade", timed(grade))
+    graph.add_node("expand", timed(expand))
     graph.add_edge(START, "prepare_query")
     graph.add_edge("prepare_query", "retrieve")
     graph.add_edge("retrieve", "grade")

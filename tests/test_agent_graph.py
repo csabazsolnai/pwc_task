@@ -77,6 +77,12 @@ def test_amounts_are_normalised():
     }
 
 
+def test_amounts_do_not_span_line_breaks():
+    # Regression: this crashed 8 requests in the first load test (ValueError).
+    assert amounts("up to EUR 7 500 000\n4. Next point") == {7_500_000}
+    assert amounts("EUR 1,500,000\n3") == {1_500_000}
+
+
 def test_check_answer_catches_ungrounded_citations_provisions_and_amounts():
     evidence = [_passage("99", "fines of up to EUR 15 000 000")]
     assert check_answer("The cap is EUR 15 million [1] under Article 99.", evidence, "") == []

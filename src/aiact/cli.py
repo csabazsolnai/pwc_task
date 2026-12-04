@@ -190,3 +190,106 @@ def ask(question: str, trace: bool) -> None:
     click.echo("")
     click.echo(final_answer(state))
     click.echo(f"\n({time.perf_counter() - start:.1f} s)")
+
+
+@cli.command()
+@click.option("--url", default="http://localhost:8080", show_default=True, help="Agent API.")
+@click.option("--vllm-url", default="http://localhost:8000", show_default=True)
+@click.option(
+    "--levels",
+    default="1:20,4:100,8:100",
+    show_default=True,
+    help="Comma-separated concurrency:requests pairs.",
+)
+@click.option("--seed", default=0, show_default=True)
+@click.option("--timeout", default=600.0, show_default=True, help="Per request, seconds.")
+@click.option("--name", default="loadtest", show_default=True, help="Report file name.")
+@click.option(
+    "--out-dir", type=click.Path(path_type=Path), default=Path("docs/results"), show_default=True
+)
+def loadtest(
+    url: str, vllm_url: str, levels: str, seed: int, timeout: float, name: str, out_dir: Path
+) -> None:
+    """Send questions to the API at several concurrency levels; report latency and bottlenecks."""
+    import asyncio
+    import json
+    from itertools import cycle, islice
+
+    from aiact.loadtest.run import question_pool, report, run_level, summarize
+
+    pool = question_pool(seed)
+    summaries = []
+    offset = 0
+    for spec in levels.split(","):
+        concurrency, n = (int(x) for x in spec.split(":"))
+        questions = list(islice(cycle(pool), offset, offset + n))
+        offset += n
+        click.echo(f"concurrency {concurrency}: {n} requests ...")
+        level = asyncio.run(run_level(url, vllm_url, questions, concurrency, timeout))
+        summary = summarize(level)
+        summaries.append(summary)
+        lat = summary["latency_s"]
+        click.echo(
+            f"  p50 {lat['p50']:.1f} s, p95 {lat['p95']:.1f} s, "
+            f"{summary['throughput_per_min']:.1f}/min, errors {summary['errors']}"
+        )
+    meta = {
+        "description": f"Levels {levels}; questions from the dev, test and retrieval sets "
+        f"(shuffled, seed {seed}); one RTX 4090 shared by vLLM (Qwen3.5-9B FP8); embedder on CPU.",
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{name}.md").write_text(report(summaries, meta), encoding="utf-8")
+    (out_dir / f"{name}.json").write_text(
+        json.dumps({"meta": meta, "levels": summaries}, indent=2) + "\n", encoding="utf-8"
+    )
+    click.echo(report(summaries, meta))
+
+
+@eval_group.command(name="agent")
+@click.option("--set", "set_name", default="dev", show_default=True, help="dev, test or a path.")
+@click.option("--workers", default=4, show_default=True, help="Questions run in parallel.")
+@click.option("--no-verify-llm", is_flag=True, help="Skip the LLM review in `verify`.")
+@click.option("--no-grader", is_flag=True, help="Skip LLM grading in the RAG subgraph.")
+@click.option("--only", multiple=True, help="Run only these question ids.")
+@click.option(
+    "--out-dir", type=click.Path(path_type=Path), default=Path("docs/results"), show_default=True
+)
+def eval_agent(
+    set_name: str,
+    workers: int,
+    no_verify_llm: bool,
+    no_grader: bool,
+    only: tuple[str, ...],
+    out_dir: Path,
+) -> None:
+    """Run the whole agent on a question set and score each stage."""
+    import json
+
+    from aiact.config import get_settings
+    from aiact.eval import agent
+    from aiact.eval.dataset import load_set
+
+    settings = get_settings()
+    settings.verify_llm = not no_verify_llm
+    settings.rag_grader = "none" if no_grader else "llm"
+    config = ", ".join(
+        [
+            "LLM verifier " + ("off" if no_verify_llm else "on"),
+            "search grader " + ("off" if no_grader else "on"),
+        ]
+    )
+    suffix = ("_noverify" if no_verify_llm else "") + ("_nograder" if no_grader else "")
+    name, questions = load_set(set_name)
+    if only:
+        questions = [q for q in questions if q.id in only]
+    results = agent.run(questions, workers=workers)
+    text = agent.report(name, results, config)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = f"agent_{name}{suffix}" + ("_partial" if only else "")
+    (out_dir / f"{stem}.md").write_text(text, encoding="utf-8")
+    (out_dir / f"{stem}.json").write_text(
+        json.dumps(agent.to_json(name, results, config), indent=2, ensure_ascii=False, default=str)
+        + "\n",
+        encoding="utf-8",
+    )
+    click.echo(text)

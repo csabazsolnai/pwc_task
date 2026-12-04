@@ -12,8 +12,11 @@ from aiact.rag.evidence import Passage
 
 _CITATION = re.compile(r"\[(\d+)\]")
 _PROVISION = re.compile(r"\b(Article|Annex)\s+(\d+[a-z]?|[IVXL]+)\b")
+# Thousands separators may be spaces (incl. no-break spaces), commas or dots, but not line
+# breaks: "EUR 7 500 000" followed by a list item "4." on the next line is one amount.
 _AMOUNT = re.compile(
-    r"(?:EUR|€)\s*([\d][\d\s.,]*\d|\d)\s*(million|billion|m\b|bn\b)?", re.IGNORECASE
+    r"(?:EUR|€)[ \u00a0]*(\d[\d \u00a0.,]*\d|\d)[ \u00a0]*(million|billion|m\b|bn\b)?",
+    re.IGNORECASE,
 )
 
 
