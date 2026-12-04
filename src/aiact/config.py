@@ -35,7 +35,9 @@ class Settings(BaseSettings):
 
     rag_max_attempts: int = 2  # searches per piece of information (first try + 1 rewrite)
     rag_grader: str = "llm"  # "llm" (grade results, drop irrelevant ones) or "none"
-    verify_llm: bool = True  # LLM review in `verify` (code checks always run)
+    # LLM review in `verify` (code checks always run). Off: on the dev set it rejected 13 of
+    # 14 answers, added 43% latency and did not improve quality (docs/decisions.md).
+    verify_llm: bool = False
 
 
 @lru_cache

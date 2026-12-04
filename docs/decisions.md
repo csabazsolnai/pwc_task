@@ -173,3 +173,15 @@ The grader removes about 60% of the passages the answering model would read, kee
 3. The answer named Article 49 from memory; the code check (every named provision must be among the sources) caught it.
 
 **The LLM verifier is noisy.** It read "EUR 15M or 3%, whichever is higher" as a EUR 15M cap and flagged a correct EUR 60M, and wrote sentences instead of search queries for missing information, causing a retry of ~10 s. The prompt now says tool results are authoritative and asks for short queries; duplicate retry searches are removed. It also caught a real error (above). Whether it helps on balance is measured in the evaluation (`VERIFY_LLM=false` for the comparison).
+
+## 11. End-to-end evaluation: the LLM verifier goes, dates become a plan rule, results need repeated runs (M2)
+
+`aiact eval agent` runs the whole agent and scores intent, risk category, evidence recall, citations, facts and known-wrong values, with a diagnosis per question (`docs/results/agent_*`).
+
+**First run (dev set, LLM verifier on): 8/15 correct.** Two problems stood out:
+1. **The LLM verifier rejected 14 of 14 answers**, so every answer was written twice. With the same code, verifier on vs off: correct 10/15 vs 11/15, facts 19/25 vs 21/25, median latency 25.8 s vs 14.6 s. No sign that it helps; it costs 43% of the latency. **Off by default** (`--verify-llm` to compare). The code checks (citations, provisions named from memory, ungrounded amounts) still run and still trigger the one retry.
+2. **Dates were missing** in five answers: the planner omitted `get_deadline`, even for "since when?". New code rule: a plan with a classification, or a question about time ("when", "since", "deadline", "postponed", ...), gets a `get_deadline` step; without a classification it returns all application dates. The rule also applies on the simple path, which skips the planner (dev-07 "were the high-risk rules postponed?" took that path). A first version silently failed: an edit to the deadlines module did not apply, and `get_deadline("all")` returned "unknown category" until a trace showed it; a test now covers it.
+
+**Run-to-run variance.** With identical code, one run scored 11/15 and the next 8/15: vLLM is not deterministic under concurrent batching even at temperature 0, and the classifier in particular flips (dev-06: "prohibited" in one run, "transparency" in another). Single runs of 15 questions cannot separate a 1–3 question change from noise, so `--repeat N` reports mean and range and how often each question was correct.
+
+**Current result (dev set, 3 runs; `docs/results/agent_dev_x3.md`):** 12.0 of 15 correct (11–13); triage 100%; risk category 0.89; evidence recall 0.95; citation recall 0.94; facts 91%; median latency 13.8 s (4 questions in parallel). Consistent failures: dev-04 (a fact missing on the simple path), dev-06 (classifier instability), dev-08 (mentions the general EUR 15 million cap next to the correct EUR 600,000; the question's note says to treat this as a warning, the scorer is strict).

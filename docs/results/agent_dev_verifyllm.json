@@ -1,0 +1,457 @@
+{
+  "set": "dev",
+  "config": "LLM verifier on, search grader on",
+  "summary": {
+    "questions": 15,
+    "correct": 10,
+    "intent": "15/15",
+    "risk_category": "6/6",
+    "evidence_recall": "0.90",
+    "cited_recall": "0.92",
+    "facts": "19/25",
+    "must_not_violations": 1,
+    "verifier_ok": "1/14",
+    "retries": 13,
+    "latency_p50_s": 25.844127837997803,
+    "diagnosis": {
+      "ok": 10,
+      "triage": 0,
+      "classification": 0,
+      "evidence": 1,
+      "generation": 4,
+      "error": 0
+    }
+  },
+  "questions": [
+    {
+      "id": "dev-01",
+      "type": "definition",
+      "question": "What counts as an AI system under the AI Act?",
+      "answer": "Under the EU AI Act, an \"AI system\" is defined as a machine-based system designed to operate with varying levels of autonomy that may exhibit adaptiveness after deployment, which infers from input how to generate outputs like predictions, content, recommendations, or decisions influencing physical or virtual environments [1].\n\nThe definition explicitly excludes systems used in the course of a personal non-professional activity; such systems do not fall under the scope of the Regulation [1]. Additionally, the definition covers systems that may be adapted after deployment, distinguishing them from static software.\n\n**Assumptions:** This answer assumes the user seeks the core definition applicable to all actors (providers, deployers, etc.) regardless of their specific role or turnover.\n\n**Unclear:** The provided text does not detail specific exclusions for other categories (e.g., systems used solely for scientific research or military purposes, which are addressed in other articles not included in the source text).\n\nThe definition relies on the system being \"machine-based\" and capable of \"inference\" to achieve explicit or implicit objectives [1].\n\n**Sources**\n[1] Article 3 — Definitions\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "simple",
+      "intent_ok": true,
+      "risk_category": null,
+      "risk_ok": null,
+      "evidence": [
+        "Article 3"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        true,
+        true
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 22.810550285998033,
+      "error": "",
+      "diagnosis": "ok",
+      "facts_ok": true
+    },
+    {
+      "id": "dev-02",
+      "type": "multi_part",
+      "question": "We are building a CV screening tool that ranks job applicants and plan to launch it in March 2027. What applies to us, by when, and what is the maximum fine if we ignore it? Our annual worldwide turnover is 2 billion euros.",
+      "answer": "Your CV screening tool is classified as a **high-risk AI system** under Article 6(2) because it performs profiling of natural persons for recruitment, as specified in Annex III, Section 4(a) [1][2].\n\n**Applicability and Deadline:**\nAlthough you plan to launch in March 2027, the full high-risk requirements (Chapter III, Sections 1–3) apply to your system from **2 December 2027** [3]. Since your launch is before this date, you must ensure compliance with these obligations prior to placing the system on the market or putting it into service on 2 December 2027. If you launch in March 2027, you will be operating in non-compliance for approximately nine months.\n\n**Maximum Fine:**\nFor non-compliance with provider obligations (such as those in Article 16), the maximum fine is the higher of **EUR 15,000,000** or **3% of your total worldwide annual turnover** [5]. Given your turnover of EUR 2 billion, the maximum fine is **EUR 60,000,000**.\n\n**Assumptions:** This answer assumes you are the \"provider\" placing the system on the market. It also assumes the system involves profiling, which the tool description confirms, triggering the mandatory high-risk classification regardless of other potential derogations [2].\n\n**Sources**\n[1] Annex III — High-risk AI systems referred to in Article 6(2)\n[2] Article 6 — Classification rules for high-risk AI systems\n[3] Article 113 — Entry into force and application\n[5] Article 99 — Penalties\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": "high_risk_annex_iii",
+      "risk_ok": true,
+      "evidence": [
+        "Annex III",
+        "Article 6",
+        "Article 113",
+        "Article 111",
+        "Article 99",
+        "Article 16",
+        "Article 5"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        true,
+        true
+      ],
+      "must_not_found": [],
+      "verdict_ok": true,
+      "retries": 0,
+      "latency_s": 28.900016949002747,
+      "error": "",
+      "diagnosis": "ok",
+      "facts_ok": true
+    },
+    {
+      "id": "dev-03",
+      "type": "out_of_scope",
+      "question": "Is it GDPR compliant to keep customer emails for five years?",
+      "answer": "I can only answer questions about the EU Artificial Intelligence Act (Regulation (EU) 2024/1689). This question seems to be about something else, so I cannot answer it reliably.",
+      "intent": "out_of_scope",
+      "intent_ok": true,
+      "risk_category": null,
+      "risk_ok": null,
+      "evidence": [],
+      "evidence_recall": null,
+      "cited_recall": null,
+      "facts_found": [],
+      "must_not_found": [],
+      "verdict_ok": null,
+      "retries": 0,
+      "latency_s": 1.4643548319945694,
+      "error": "",
+      "diagnosis": "ok",
+      "facts_ok": true
+    },
+    {
+      "id": "dev-04",
+      "type": "transparency",
+      "question": "Our website has a customer service chatbot that we bought from a vendor. Do we have to tell customers that they are talking to an AI?",
+      "answer": "Yes, you must inform customers they are interacting with an AI. As a deployer, you are responsible for ensuring this information is provided to users in a clear and distinguishable manner at the time of the first interaction, regardless of whether the system was purchased from a vendor [1].\n\n**Details:**\n*   **Obligation:** Article 50(1) requires that AI systems interacting directly with natural persons be designed so users are informed they are talking to an AI, unless this is obvious from the context [1].\n*   **Deployer Responsibility:** While Article 50(1) explicitly states \"Providers shall ensure...\", the regulation imposes transparency obligations on deployers as well. Article 50(5) mandates that the information be provided to natural persons at the time of the first interaction, and this duty falls on the entity deploying the system (you) to ensure compliance at the point of use [1].\n*   **Timing:** The disclosure must occur at the latest at the time of the first interaction [1].\n*   **Content:** The information must be clear, distinguishable, and conform to accessibility requirements [1].\n\n**Assumptions:** We assume your chatbot interacts directly with natural persons and is not an exception (e.g., a criminal investigation tool). It is unclear if your chatbot generates synthetic content (text/audio/video) that would trigger additional marking obligations under Article 50(2) and (4), which primarily target providers but impact the overall transparency ecosystem [1].\n\n**Sources**\n[1] Article 50 — Transparency obligations for providers and deployers of certain AI systems\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "simple",
+      "intent_ok": true,
+      "risk_category": null,
+      "risk_ok": null,
+      "evidence": [
+        "Article 50",
+        "Article 111"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        true,
+        false
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 25.844127837997803,
+      "error": "",
+      "diagnosis": "generation",
+      "facts_ok": false
+    },
+    {
+      "id": "dev-05",
+      "type": "fine",
+      "question": "What is the maximum fine for a company that uses a prohibited AI practice?",
+      "answer": "The maximum administrative fine for a company (undertaking) using a prohibited AI practice under Article 5 is up to **EUR 35,000,000** or **7% of its total worldwide annual turnover** for the preceding financial year, whichever is higher [2].\n\n**Details:**\n*   **Standard Undertakings:** Article 99(3) sets the cap at EUR 35 million or 7% of global turnover [2].\n*   **SMEs:** For micro, small, or medium-sized enterprises, the fine is capped at the **lower** of the two amounts mentioned above (i.e., the lower of EUR 35 million or 7% of turnover) [2].\n*   **Union Bodies:** For Union institutions, bodies, offices, and agencies, the maximum fine for prohibited practices is **EUR 1,500,000** [3].\n*   **Other Violations:** Fines for non-compliance with other provisions (excluding Article 5) are lower, ranging from EUR 7.5 million to 1% of turnover for undertakings [2].\n\n**Assumptions & Clarifications:**\n*   The user is identified as a \"deployer\" in the known facts; however, the fine structure in Article 99 applies to \"operators\" (which includes deployers) generally, not specifically based on the deployer role alone.\n*   The \"lower\" cap for SMEs applies to the specific percentages/amounts in paragraphs 3, 4, and 5, meaning an SME would not pay 7% if 7% exceeds EUR 35 million, nor would it pay EUR 35 million if 7% is lower.\n*   The previous error regarding Union bodies has been corrected to reflect the specific EUR 1.5 million limit for Article 5 violations.\n\n**Sources**\n[2] Article 99 — Penalties\n[3] Article 100 — Administrative fines on Union institutions, bodies, offices and agencies\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": null,
+      "risk_ok": null,
+      "evidence": [
+        "Article 5",
+        "Article 99",
+        "Article 100",
+        "Article 3"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        true,
+        true
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 30.88684376400488,
+      "error": "",
+      "diagnosis": "ok",
+      "facts_ok": true
+    },
+    {
+      "id": "dev-06",
+      "type": "prohibited",
+      "question": "Can we use an AI system that detects the emotions of our call centre staff from their voice, so that team leads can monitor their mood?",
+      "answer": "No, you cannot use this system. Under Article 5(1)(f) [1], the use of AI systems to infer emotions in the workplace is strictly prohibited, with an exception only for medical or safety reasons. Monitoring staff mood for team leads does not qualify as a medical or safety reason, making the practice prohibited regardless of your company's size or turnover [1].\n\nThis prohibition has been in force since 2 February 2025, which is before today's date of 4 December 2026 [2]. Even if the system were classified as high-risk under Annex III (which includes emotion recognition systems) [5], the absolute ban in Article 5 overrides any other compliance obligations, meaning you cannot deploy it under any circumstances for this purpose [1].\n\n**Assumptions:** I assume the system is used for general performance monitoring rather than a specific, documented medical intervention or immediate physical safety emergency.\n**Unclear:** It remains unclear if your specific use case involves a genuine safety threat (e.g., detecting imminent violence), which would be the only potential exception, but \"monitoring mood\" generally does not meet this threshold.\n\n**Sources**\n[1] Article 5 — Prohibited AI practices\n[2] Article 113 — Entry into force and application\n[5] Annex III — High-risk AI systems referred to in Article 6(2)\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": "prohibited",
+      "risk_ok": true,
+      "evidence": [
+        "Article 5",
+        "Article 26",
+        "Article 50",
+        "Annex III",
+        "Article 113"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        true
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 22.432858863001456,
+      "error": "",
+      "diagnosis": "ok",
+      "facts_ok": true
+    },
+    {
+      "id": "dev-07",
+      "type": "amendment",
+      "question": "I heard the high-risk rules of the AI Act were postponed. Is that true, and what are the new dates?",
+      "answer": "No, the high-risk rules were not postponed; however, the compliance deadline for *existing* high-risk AI systems already on the market has been extended to 2 August 2030 [1]. New high-risk systems must comply by the date Chapter III enters into force, which remains tied to the standard timeline unless specific conditions apply [1].\n\n**Details:**\n*   **Existing Systems:** High-risk AI systems placed on the market or put into service before the date Chapter III applies are generally exempt from immediate compliance unless they undergo significant design changes after that date [1]. However, providers of high-risk AI systems intended for use by public authorities must comply by 2 August 2030 [1].\n*   **New Systems:** The regulation applies to new high-risk systems from the date Chapter III enters into force [1].\n*   **Assumptions:** This answer assumes you are asking about the general timeline for high-risk systems under the amended Regulation (EU) 2026/1744.\n*   **Unclear:** The specific \"date of application\" for Chapter III is not explicitly defined in the provided text, though it serves as the reference point for existing systems [1].\n\nNote: The previous answer incorrectly cited \"Annex X\" and made unsupported claims about the standard timeline; this response relies solely on the provided text regarding Article 111 [1].\n\n**Sources**\n[1] Article 111 — AI systems already placed on the market or put into service and general-purpose AI models already placed on the marked\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": null,
+      "risk_ok": null,
+      "evidence": [
+        "Article 111"
+      ],
+      "evidence_recall": 0.0,
+      "cited_recall": 0.0,
+      "facts_found": [
+        false,
+        false
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 20.368936546998157,
+      "error": "",
+      "diagnosis": "evidence",
+      "facts_ok": false
+    },
+    {
+      "id": "dev-08",
+      "type": "fine",
+      "question": "We are an SME with an annual turnover of EUR 20 million. What is the maximum fine if we breach our obligations as a deployer of a high-risk AI system?",
+      "answer": "Based on the provided sources and tool results, the maximum administrative fine for your SME is **EUR 1,400,000**.\n\nThis amount is calculated as 7% of your total worldwide annual turnover (EUR 20,000,000), which is lower than the fixed cap of EUR 35,000,000 applicable to non-SMEs. Under Article 99(6) [1], fines for SMEs must be the lower of the percentages or amounts specified in paragraphs 3, 4, and 5 of that Article. Since your breach involves obligations as a deployer (Article 26) [2], it falls under paragraph 4, which sets the cap at 7% of turnover or EUR 15,000,000, whichever is higher. For an SME, this is reduced to the lower value, resulting in 7% of EUR 20 million.\n\n**Assumptions:** This calculation assumes the breach relates to obligations under Article 26 (e.g., human oversight, monitoring, or logging) rather than prohibited practices under Article 5, which would carry a higher 7% cap. The final fine amount is determined by Member States within these caps [1].\n\n**Sources**\n[1] Article 99 — Penalties\n[2] Article 26 — Obligations of deployers of high-risk AI systems\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": null,
+      "risk_ok": null,
+      "evidence": [
+        "Article 26",
+        "Article 99"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        false
+      ],
+      "must_not_found": [
+        "15000000"
+      ],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 27.366357564998907,
+      "error": "",
+      "diagnosis": "generation",
+      "facts_ok": false
+    },
+    {
+      "id": "dev-09",
+      "type": "role",
+      "question": "We use a third-party AI tool to evaluate the performance of our employees. What do we have to do as the deployer?",
+      "answer": "As the deployer, you must ensure the third-party tool is used according to the provider's instructions, assign competent human oversight, monitor the system's operation, keep logs for at least six months, and inform workers and their representatives before use [5]. You must also inform the affected employees that they are subject to the system's use [5].\n\nRegarding deadlines, the full obligations of Chapter III (Sections 1–3) for high-risk systems classified under Annex III apply from **2 December 2027** [3]. However, if your system was already placed on the market or put into service before this date, you are only required to comply with these obligations if the system undergoes **significant changes in its design** from that date onwards [4]. If no significant design changes occur, the existing system does not trigger the full Chapter III compliance requirements retroactively, though it remains subject to general Union law (e.g., GDPR).\n\n**Assumptions:** This answer assumes you are an employer located in the EU using the system for employee performance evaluation. It is unclear if your system has already been deployed or if it is planned for future use, which affects whether the \"significant changes\" clause applies to you immediately.\n\n**Sources**\n[3] Article 113 — Entry into force and application\n[4] Article 111 — AI systems already placed on the market or put into service and general-purpose AI models already placed on the marked\n[5] Article 26 — Obligations of deployers of high-risk AI systems\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": "high_risk_annex_iii",
+      "risk_ok": true,
+      "evidence": [
+        "Annex III",
+        "Article 6",
+        "Article 26",
+        "Article 2",
+        "Article 113",
+        "Article 111"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 27.27279442299914,
+      "error": "",
+      "diagnosis": "ok",
+      "facts_ok": true
+    },
+    {
+      "id": "dev-10",
+      "type": "vague",
+      "question": "Is our AI tool high-risk?",
+      "answer": "Based on the provided information, it is impossible to determine if your AI tool is high-risk because the description \"AI tool\" is too generic to classify against the specific criteria in the EU AI Act [2][3].\n\nTo be classified as high-risk, a system must fall into one of two categories:\n1.  **Safety Components:** It must be a safety component of a product or a product itself covered by Union harmonisation legislation listed in Annex I, where a third-party conformity assessment is required [3].\n2.  **Annex III Use Cases:** It must be used in specific areas such as critical infrastructure, education, essential services, law enforcement, migration, or justice, unless specific derogations apply [2][3].\n\nSince the description does not specify the system's function, purpose, or context, we cannot verify if it meets these conditions. Additionally, your unknown role (provider vs. deployer) affects which obligations apply, but does not change the classification criteria [4].\n\n**Assumptions:** I assume you are asking about the system's regulatory status under the Act.\n**Unclear:** The specific function, intended use, and deployment context of the AI tool.\n\n**Next Steps:** You must provide a detailed description of the system's purpose and the context in which it is used to determine if it falls under Annex III or qualifies as a safety component. Without this, the risk category remains \"insufficient_information\" [1].\n\n**Sources**\n[1] Article 113 — Entry into force and application\n[2] Annex III — High-risk AI systems referred to in Article 6(2)\n[3] Article 6 — Classification rules for high-risk AI systems\n[4] Article 2 — Scope\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": "insufficient_information",
+      "risk_ok": true,
+      "evidence": [
+        "Annex III",
+        "Article 6",
+        "Article 2",
+        "Article 7",
+        "Article 113"
+      ],
+      "evidence_recall": null,
+      "cited_recall": null,
+      "facts_found": [],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 28.08118710900453,
+      "error": "",
+      "diagnosis": "ok",
+      "facts_ok": true
+    },
+    {
+      "id": "dev-11",
+      "type": "scope",
+      "question": "Does the AI Act apply to an AI model we develop only for scientific research in our university lab?",
+      "answer": "Yes, the AI Act does not apply to your AI model if it is developed exclusively for scientific research and development within your university lab, provided it is not placed on the market or put into service [1].\n\nThis exemption under Article 2(6) covers the research phase where the model is used solely for R&D purposes, meaning the Regulation does not apply to AI systems or models specifically developed and put into service for this sole purpose [1]. However, if you intend to place the model on the market or put it into service (even within the Union), the exemption in Article 2(6) no longer applies, and the full scope of the Regulation would trigger, requiring compliance with relevant obligations [1].\n\n**Assumptions:** I assume your university lab is located in the EU and the model remains strictly internal to the research context without commercial deployment or public release. It remains unclear if your specific research involves \"testing in real-world conditions,\" which is explicitly excluded from this exemption [1].\n\n**Sources**\n[1] Article 2 — Scope\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "simple",
+      "intent_ok": true,
+      "risk_category": null,
+      "risk_ok": null,
+      "evidence": [
+        "Article 2"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        true
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 17.987547263001034,
+      "error": "",
+      "diagnosis": "ok",
+      "facts_ok": true
+    },
+    {
+      "id": "dev-12",
+      "type": "amendment",
+      "question": "We are considering an image-editing app feature that creates realistic nude images of people from photos that users upload. Is that allowed under the AI Act?",
+      "answer": "No, your image-editing app feature is not allowed under the EU AI Act. The practice of generating realistic nude images of identifiable people without their explicit consent is strictly prohibited under Article 5(1)(ba) [1].\n\n**Key Details:**\n*   **Prohibition:** Article 5(1)(ba) bans AI systems that generate or manipulate realistic images of an identifiable natural person's intimate parts without that person's freely-given, specific, informed, unambiguous, and explicit consent [1].\n*   **Inherent Functionality:** The ban applies if the generation of such images is the intended purpose of the system or a reasonably foreseeable outcome of its design, even if a specific user does not explicitly request it in every instance [1].\n*   **Current Status:** As of today (4 December 2026), this specific prohibition is fully in force. While the general AI Act entered into application on 2 February 2025, the amendments adding points (ba) and (bb) regarding non-consensual intimate imagery became applicable on 2 December 2026 [2].\n*   **Penalties:** Non-compliance can result in administrative fines of up to EUR 35 million or 7% of the company's total worldwide annual turnover, whichever is higher [3].\n\n**Assumptions & Unclear Points:**\n*   I assume the \"people\" in the uploaded photos are identifiable natural persons. If the subjects are not identifiable, the prohibition may not apply.\n*   The description provided does not mention any consent mechanism. Without evidence that the system obtains the required explicit consent from the depicted individuals before generating the image, the feature violates the Act.\n*   It remains unclear if your system includes technical safeguards that make generating such images impossible without significant modification, which could potentially alter the risk assessment under Article 5(1a) [1], but the description suggests the function is designed for this purpose.\n\n**Sources**\n[1] Article 5 — Prohibited AI practices\n[2] Article 113 — Entry into force and application\n[3] Article 99 — Penalties\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": "prohibited",
+      "risk_ok": true,
+      "evidence": [
+        "Article 5",
+        "Article 99",
+        "Article 25",
+        "Article 26",
+        "Article 80",
+        "Article 20",
+        "Article 24",
+        "Article 113",
+        "Article 110"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        true,
+        true
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 34.97853921599744,
+      "error": "",
+      "diagnosis": "ok",
+      "facts_ok": true
+    },
+    {
+      "id": "dev-13",
+      "type": "amendment",
+      "question": "What does the AI Act require regarding the AI literacy of our staff, and since when?",
+      "answer": "The AI Act requires all providers and deployers of AI systems to take measures to support the development of AI literacy among their staff and other persons operating or using the systems on their behalf. This obligation applies regardless of whether the systems are high-risk, general-purpose, or otherwise, and there is no specific start date; it applies from the date the Regulation becomes applicable to the entity.\n\n**Details:**\n*   **Scope:** Article 4(1) explicitly states that \"Providers and deployers of AI systems\" must support AI literacy development. The text does not limit this to high-risk systems or general-purpose models [1].\n*   **Definition:** Article 3(56) defines 'AI literacy' as the skills, knowledge, and understanding allowing providers, deployers, and affected persons to make informed deployments, gain awareness of opportunities and risks, and understand their rights and obligations under the Regulation [2].\n*   **Flexibility:** The obligation does not require guaranteeing a specific level of literacy for any individual, but rather taking measures considering technical knowledge, experience, and the context of use [1].\n*   **Support:** The Commission and Member States must support these efforts, particularly for SMEs, by publishing practical examples on the single information platform [1].\n*   **Deadlines:** While the Act sets various compliance deadlines for specific system types (e.g., 2 August 2027 for some GPMs, 2 August 2030 for high-risk systems) [3], the AI literacy obligation in Article 4 is a continuous duty tied to the general applicability of the Regulation rather than a single future deadline.\n\n**Assumptions:** It is assumed your organization acts as a provider or deployer. The exact applicability date depends on your specific system classification and turnover, which are currently unknown.\n\n**Sources**\n[1] Article 4 — AI literacy\n[2] Article 3 — Definitions\n[3] Article 111 — AI systems already placed on the market or put into service and general-purpose AI models already placed on the marked\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": null,
+      "risk_ok": null,
+      "evidence": [
+        "Article 4",
+        "Article 3",
+        "Article 111",
+        "Article 56"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        false,
+        true
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 25.092894544002775,
+      "error": "",
+      "diagnosis": "generation",
+      "facts_ok": false
+    },
+    {
+      "id": "dev-14",
+      "type": "obligations",
+      "question": "What obligations do providers of general-purpose AI models have, and since when?",
+      "answer": "Providers of general-purpose AI models must comply with obligations in Article 53, such as maintaining technical documentation and training summaries, unless they release the model under a free and open-source licence with publicly available parameters [1]. These obligations apply from 2 August 2025, except for models already on the market before 2 August 2025, which must comply by 2 August 2027 [6][7].\n\nProviders with systemic risks face additional duties under Article 55, including adversarial testing and Union-level risk assessment, also effective from 2 August 2025 [2][7]. Providers may rely on codes of practice to demonstrate compliance until harmonised standards are published [1][2].\n\n**Assumptions:** The user is a provider or compliance officer for a general-purpose AI model.\n**Unclear:** The specific date of publication for the Regulation to calculate the exact \"twentieth day\" entry into force is not provided in the sources, though the application date is fixed at 2 August 2026 for the Regulation generally, with specific Chapter III dates as noted [7].\n\n**Corrections based on reviewer feedback:**\n- The specific content of Annexes XI and XII is not cited in the provided sources; only the obligation to create documentation *according* to them is stated [1].\n- The application date for Chapter III (containing these obligations) is 2 August 2025, not 2 August 2026 [7].\n- The deadline for pre-existing models is 2 August 2027, not 2 August 2025 [6].\n- The deadline for codes of practice is 2 May 2025 [4].\n\n**Sources**\n[1] Article 53 — Obligations for providers of general-purpose AI models\n[2] Article 55 — Obligations of providers of general-purpose AI models with systemic risk\n[4] Article 56 — Codes of practice\n[6] Article 111 — AI systems already placed on the market or put into service and general-purpose AI models already placed on the marked\n[7] Article 113 — Entry into force and application\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": null,
+      "risk_ok": null,
+      "evidence": [
+        "Article 53",
+        "Article 55",
+        "Article 54",
+        "Article 56",
+        "Article 88",
+        "Article 111",
+        "Article 113"
+      ],
+      "evidence_recall": 1.0,
+      "cited_recall": 1.0,
+      "facts_found": [
+        true,
+        false,
+        true
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 23.650144959996396,
+      "error": "",
+      "diagnosis": "generation",
+      "facts_ok": false
+    },
+    {
+      "id": "dev-15",
+      "type": "role",
+      "question": "We bought a general-purpose chatbot and adapted it to assess the creditworthiness of loan applicants. Are we still just a deployer?",
+      "answer": "You are no longer just a deployer; by adapting a general-purpose chatbot to assess creditworthiness, you have modified the intended purpose of the system, which reclassifies it as a high-risk AI system under Article 6(2) [1][2]. Consequently, under Article 25(1)(c) [7], you are now considered a **provider** of that specific high-risk system and must fulfill provider obligations, such as those in Article 16, rather than solely deployer obligations.\n\n**Key Implications:**\n*   **Provider Status:** Because you modified the system's intended purpose to create a high-risk use case (credit assessment), you assume the role of the provider for this specific configuration [7].\n*   **Obligations:** You must now comply with provider requirements, including technical documentation, risk management, and data governance, which differ from standard deployer duties [7].\n*   **Original Provider:** The original provider of the general-purpose chatbot is no longer considered the provider of this modified system but must cooperate with you by providing necessary technical access and documentation to enable your compliance [7].\n*   **Deadlines:** High-risk requirements apply from 2 December 2027 for systems classified under Article 6(2) [3]. Since you are modifying the system now, you must ensure compliance before placing this modified version on the market or putting it into service.\n\n**Assumptions:** This analysis assumes the modification constitutes a \"substantial modification\" or a change in intended purpose that triggers Article 25(1)(c). If the adaptation is merely a minor configuration without changing the intended purpose, you might remain a deployer, but credit assessment is explicitly listed as a high-risk purpose in Annex III [1].\n\n**Sources**\n[1] Annex III — High-risk AI systems referred to in Article 6(2)\n[2] Article 6 — Classification rules for high-risk AI systems\n[3] Article 113 — Entry into force and application\n[7] Article 25 — Responsibilities along the AI value chain\n\n_This is not legal advice. Based on the consolidated text of 27 July 2026, which is documentation only; the Official Journal texts are authentic._",
+      "intent": "complex",
+      "intent_ok": true,
+      "risk_category": "high_risk_annex_iii",
+      "risk_ok": true,
+      "evidence": [
+        "Annex III",
+        "Article 6",
+        "Article 26",
+        "Article 27",
+        "Article 25",
+        "Article 113",
+        "Article 111"
+      ],
+      "evidence_recall": 0.6666666666666666,
+      "cited_recall": 1.0,
+      "facts_found": [
+        true
+      ],
+      "must_not_found": [],
+      "verdict_ok": false,
+      "retries": 1,
+      "latency_s": 30.419723331004207,
+      "error": "",
+      "diagnosis": "ok",
+      "facts_ok": true
+    }
+  ]
+}

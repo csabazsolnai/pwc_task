@@ -25,6 +25,7 @@ Each node records its duration in `trace`, for the UI and the load test.
 """
 
 import json
+import re
 import time
 from collections.abc import Callable
 from datetime import date
@@ -97,11 +98,31 @@ def route_after_verify(state: AgentState) -> str:
 # --- plan rules enforced in code ---
 
 
+_ASKS_ABOUT_TIME = re.compile(
+    r"\b(when|since|until|deadline|date|dates|timeline|postpon\w*|delay\w*|apply from|"
+    r"in force|by what time)\b",
+    re.IGNORECASE,
+)
+
+
 def enforce_plan_rules(steps: list, question: str) -> list:
-    """Rules the planner does not reliably follow (docs/decisions.md, entries 3 and 5)."""
+    """Rules the planner does not reliably follow (docs/decisions.md, entries 3, 5 and 11)."""
     steps = [s for s in steps]
     if not any(isinstance(s, RagSearchStep) for s in steps):
         steps.append(RagSearchStep(tool="rag_search", query=question[:200], purpose="sources"))
+    # Dates: the planner often omitted get_deadline, even for "since when?". A
+    # classification implies applicability dates, and questions about time need them.
+    has_classification = any(isinstance(s, ClassifyRiskStep) for s in steps)
+    if not any(isinstance(s, GetDeadlineStep) for s in steps) and (
+        has_classification or _ASKS_ABOUT_TIME.search(question)
+    ):
+        steps.append(
+            GetDeadlineStep(
+                tool="get_deadline",
+                category="from_classification" if has_classification else "all",
+                purpose="application dates",
+            )
+        )
     # Classification first, so that deadline and fine steps can use its result.
     steps.sort(key=lambda s: 0 if isinstance(s, ClassifyRiskStep) else 1)
     # Drop exact duplicates the planner sometimes repeats.
@@ -179,9 +200,11 @@ def build_agent_graph(llm: LLM | None = None, rag_graph=None):
                 analysis.language, prompts.OUT_OF_SCOPE_ANSWER["en"]
             )
         elif analysis.intent == "simple":
-            update["plan"] = [
-                RagSearchStep(tool="rag_search", query=question[:200], purpose="answer")
-            ]
+            # One search, no planner; the code rules still apply (e.g. dates for "when?").
+            update["plan"] = enforce_plan_rules(
+                [RagSearchStep(tool="rag_search", query=question[:200], purpose="answer")],
+                question,
+            )
         return update
 
     @timed("plan")
@@ -224,7 +247,7 @@ def build_agent_graph(llm: LLM | None = None, rag_graph=None):
             # The classification, if there is one, decides the category (not the planner).
             category = classification["deadline_category"] if classification else step.category
             if category == "from_classification":
-                category = "insufficient_information"
+                category = "all"
             planned = None
             if profile.planned_date:
                 try:

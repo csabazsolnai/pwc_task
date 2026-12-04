@@ -135,11 +135,11 @@ def score(q: Question, state: dict, latency: float) -> QuestionResult:
     keys = {p.key for p in state.get("evidence", [])}
     wanted = {parse_ref(r) for r in expected.articles}
     risk = _classification(state)
+    # None = not applicable: no category expected, or no classification ran (the simple
+    # path answers from search alone; whether that was right shows in the facts).
     risk_ok = None
-    if expected.risk_category:
-        risk_ok = risk == expected.risk_category or (
-            risk is None and expected.risk_category == "insufficient_information"
-        )
+    if expected.risk_category and risk is not None:
+        risk_ok = risk == expected.risk_category
     return QuestionResult(
         id=q.id,
         type=q.type,
@@ -266,3 +266,57 @@ def to_json(set_name: str, results: list[QuestionResult], config: str) -> dict:
             for r in results
         ],
     }
+
+
+def repeated_report(set_name: str, runs: list[list[QuestionResult]], config: str) -> str:
+    """Mean and range over repeated runs, and how often each question was answered correctly.
+
+    vLLM is not deterministic under concurrent batching even at temperature 0, so a single
+    run of 15 questions varies by a few questions; differences smaller than the range
+    between runs are noise.
+    """
+    summaries = [summary(r) for r in runs]
+
+    def stat(values: list[float], fmt: str = "{:.2f}") -> str:
+        return (
+            f"{fmt.format(statistics.mean(values))} "
+            f"({fmt.format(min(values))}–{fmt.format(max(values))})"
+        )
+
+    def ratio(text: str) -> float:
+        a, b = text.split("/")
+        return int(a) / int(b) if int(b) else 0.0
+
+    lines = [
+        f"# End-to-end evaluation: {set_name} set, {len(runs)} runs ({config})",
+        "",
+        f"Evaluation date (today): {EVAL_DATE:%-d %B %Y}. Mean (min–max) over runs.",
+        "",
+        "| Metric | Value |",
+        "|---|---|",
+        f"| Questions answered correctly | "
+        f"{stat([s['correct'] for s in summaries], '{:.1f}')} of {summaries[0]['questions']} |",
+        f"| Triage (intent) accuracy | {stat([ratio(s['intent']) for s in summaries])} |",
+        f"| Risk category accuracy | "
+        f"{stat([ratio(s['risk_category']) for s in summaries if s['risk_category'] != '-'])} |",
+        f"| Evidence recall | {stat([float(s['evidence_recall']) for s in summaries])} |",
+        f"| Citation recall | {stat([float(s['cited_recall']) for s in summaries])} |",
+        f"| Facts found (share) | {stat([ratio(s['facts']) for s in summaries])} |",
+        f"| Answers with a known-wrong value | "
+        f"{stat([s['must_not_violations'] for s in summaries], '{:.1f}')} |",
+        f"| Retries (code checks) | {stat([s['retries'] for s in summaries], '{:.1f}')} |",
+        f"| Median latency (4 in parallel) | "
+        f"{stat([s['latency_p50_s'] for s in summaries], '{:.1f}')} s |",
+        "",
+        "## Per question: runs answered correctly, and the most common diagnosis otherwise",
+        "",
+        "| Question | Type | Correct | Failure diagnosis |",
+        "|---|---|---|---|",
+    ]
+    for i, first in enumerate(runs[0]):
+        per_run = [run[i] for run in runs]
+        correct = sum(r.diagnosis == "ok" for r in per_run)
+        failures = [r.diagnosis for r in per_run if r.diagnosis != "ok"]
+        common = max(set(failures), key=failures.count) if failures else "–"
+        lines.append(f"| {first.id} | {first.type} | {correct}/{len(runs)} | {common} |")
+    return "\n".join(lines) + "\n"

@@ -154,6 +154,19 @@ def get_deadline(
     args = {"category": category} | (
         {"planned_date": planned_date.isoformat()} if planned_date else {}
     )
+    if category == "all":  # overview, e.g. for "when do the rules apply?" without a system
+        parts = [get_deadline(c, fetch_sources=False, planned_date=planned_date) for c in SCHEDULE]
+        return ToolResult(
+            "get_deadline",
+            args,
+            "All application dates:\n" + "\n".join(r.summary for r in parts),
+            data={"categories": [r.data for r in parts]},
+            evidence=fetch_provisions(
+                [("article", "113", []), ("article", "111", [])], "get_deadline(all)"
+            )
+            if fetch_sources
+            else [],
+        )
     if category not in SCHEDULE:
         if category == "insufficient_information":
             return ToolResult(

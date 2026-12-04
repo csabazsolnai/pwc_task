@@ -46,8 +46,20 @@ def test_plan_rules_add_a_search_and_put_classification_first():
         ClassifyRiskStep(tool="classify_risk", description="x", role="provider", purpose=""),
     ]
     out = enforce_plan_rules(steps, "Can we use emotion recognition on staff?")
-    assert [s.tool for s in out] == ["classify_risk", "calculate_fine", "rag_search"]
-    assert isinstance(out[-1], RagSearchStep)
+    assert [s.tool for s in out] == [
+        "classify_risk",
+        "calculate_fine",
+        "rag_search",
+        "get_deadline",  # a classification implies dates
+    ]
+    assert isinstance(out[2], RagSearchStep)
+
+
+def test_plan_rules_add_dates_for_questions_about_time():
+    search = RagSearchStep(tool="rag_search", query="AI literacy", purpose="")
+    out = enforce_plan_rules([search], "What does the Act require on AI literacy, and since when?")
+    assert out[-1].tool == "get_deadline" and out[-1].category == "all"
+    assert len(enforce_plan_rules([search], "What is AI literacy?")) == 1
 
 
 def test_plan_rules_drop_duplicates():

@@ -153,3 +153,17 @@ def test_classification_decision_order(facts, category):
     from aiact.tools.classify import decide
 
     assert decide(_checklist(**facts))[0] == category
+
+
+def test_deadline_overview_lists_every_category(monkeypatch):
+    monkeypatch.setattr(deadlines, "current_date", lambda: date(2026, 12, 4))
+    result = deadlines.get_deadline("all", fetch_sources=False)
+    assert not result.error
+    for d in (
+        "2 February 2025",
+        "2 August 2025",
+        "2 August 2026",
+        "2 December 2027",
+        "2 August 2028",
+    ):
+        assert d in result.summary

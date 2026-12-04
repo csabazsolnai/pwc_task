@@ -248,18 +248,25 @@ def loadtest(
 @eval_group.command(name="agent")
 @click.option("--set", "set_name", default="dev", show_default=True, help="dev, test or a path.")
 @click.option("--workers", default=4, show_default=True, help="Questions run in parallel.")
-@click.option("--no-verify-llm", is_flag=True, help="Skip the LLM review in `verify`.")
+@click.option(
+    "--verify-llm/--no-verify-llm",
+    default=False,
+    show_default=True,
+    help="LLM review in `verify` (off by default; code checks always run).",
+)
 @click.option("--no-grader", is_flag=True, help="Skip LLM grading in the RAG subgraph.")
 @click.option("--only", multiple=True, help="Run only these question ids.")
+@click.option("--repeat", default=1, show_default=True, help="Runs, for mean and range.")
 @click.option(
     "--out-dir", type=click.Path(path_type=Path), default=Path("docs/results"), show_default=True
 )
 def eval_agent(
     set_name: str,
     workers: int,
-    no_verify_llm: bool,
+    verify_llm: bool,
     no_grader: bool,
     only: tuple[str, ...],
+    repeat: int,
     out_dir: Path,
 ) -> None:
     """Run the whole agent on a question set and score each stage."""
@@ -270,22 +277,37 @@ def eval_agent(
     from aiact.eval.dataset import load_set
 
     settings = get_settings()
-    settings.verify_llm = not no_verify_llm
+    settings.verify_llm = verify_llm
     settings.rag_grader = "none" if no_grader else "llm"
     config = ", ".join(
         [
-            "LLM verifier " + ("off" if no_verify_llm else "on"),
+            "LLM verifier " + ("on" if verify_llm else "off"),
             "search grader " + ("off" if no_grader else "on"),
         ]
     )
-    suffix = ("_noverify" if no_verify_llm else "") + ("_nograder" if no_grader else "")
+    suffix = ("_verifyllm" if verify_llm else "") + ("_nograder" if no_grader else "")
     name, questions = load_set(set_name)
     if only:
         questions = [q for q in questions if q.id in only]
-    results = agent.run(questions, workers=workers)
+    runs = [agent.run(questions, workers=workers) for _ in range(repeat)]
+    results = runs[0]
     text = agent.report(name, results, config)
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = f"agent_{name}{suffix}" + ("_partial" if only else "")
+    if repeat > 1:
+        summary_text = agent.repeated_report(name, runs, config)
+        (out_dir / f"{stem}_x{repeat}.md").write_text(summary_text, encoding="utf-8")
+        (out_dir / f"{stem}_x{repeat}.json").write_text(
+            json.dumps(
+                [agent.to_json(name, r, config) for r in runs],
+                indent=2,
+                ensure_ascii=False,
+                default=str,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        click.echo(summary_text)
     (out_dir / f"{stem}.md").write_text(text, encoding="utf-8")
     (out_dir / f"{stem}.json").write_text(
         json.dumps(agent.to_json(name, results, config), indent=2, ensure_ascii=False, default=str)

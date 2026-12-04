@@ -70,7 +70,7 @@ class ClassifyRiskStep(BaseModel):
 
 class GetDeadlineStep(BaseModel):
     tool: Literal["get_deadline"]
-    category: RiskCategory | Literal["general_purpose_ai", "from_classification"] = Field(
+    category: RiskCategory | Literal["general_purpose_ai", "from_classification", "all"] = Field(
         description="Which rules apply when. Use from_classification after a classify_risk step."
     )
     purpose: str = Field(max_length=200)
