@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Environments
+venv/
+.venv/
+.env
+
+# Data and results produced at runtime (the pinned corpus snapshot is committed separately)
+data/interim/
+data/processed/
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
