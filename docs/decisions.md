@@ -203,3 +203,32 @@ The grader removes about 60% of the passages the answering model would read, kee
 **Bottleneck: generating the answer.** `synthesize` takes 61–67% of request time; triage 13%, classification 6–12%, planning 5–6%, search grading 5–6%, retrieval 1–2%, the code tools ~0%. One request generates about 62 tokens/s, so a ~300-token answer alone takes ~5 s. Under concurrency vLLM batches requests (generation 62 → 228 → 360 tokens/s at 1 → 4 → 8 in flight) and never queued more than one request, with at most 39% of the KV cache used: the GPU is not saturated at 8, but each request slows as the batch grows (p50 7.4 → 13.0 s).
 
 Median latency by route (4 in flight): out of scope 1.3 s, simple 8.3 s, complex 14.9 s.
+
+## 13. Speculative decoding with the model's MTP layer: enabled (M2)
+
+The load test showed answer generation as the bottleneck (61–67% of request time, ~62 tokens/s per request). Qwen3.5-9B ships with a multi-token-prediction (MTP) layer, trained with the model to predict further tokens; vLLM uses it as a built-in draft: the layer proposes 2 tokens, the model verifies them in one forward pass and keeps those it agrees with. No second model is needed. Alternatives considered (shorter answers, parallel plan steps, fewer LLM calls, a smaller model for small steps, caching, more hardware) are compared in the README.
+
+**Generation benchmark** (three fixed answer prompts, one at a time): 68 → 106–115 tokens/s (1.6×); 2.4 tokens per verification step, 70% of drafted tokens accepted.
+
+**Outputs are not bit-identical.** In theory greedy speculative decoding reproduces the model's choices; in practice the batched verification pass uses different GPU kernels, and the tiny numerical differences decide near-ties differently ("They must…" vs "Deployers must…"); the text then continues differently. MTP itself is deterministic (two runs identical). So quality was measured, not assumed:
+
+| Dev set, 3 runs | Without MTP | With MTP |
+|---|---|---|
+| Fully correct | 12.0 (11–13) | 11.3 (11–12) |
+| Facts found | 0.91 | 0.91 |
+| Evidence / citation recall | 0.95 / 0.94 | 0.97 / 0.97 |
+| Risk category accuracy | 0.89 | 0.78 |
+
+Within the noise, except one consistent change: dev-12 (nude-image app) was classified "prohibited" in 3/3 runs without MTP and in 0/3 with it. The classifier was already unstable on near-ties (dev-06 flips either way); MTP's numerics moved this one.
+
+**Load test** (same 220 questions as entry 12; `docs/results/loadtest_mtp.md`):
+
+| Concurrency | p50 | p95 | Throughput |
+|---|---|---|---|
+| 1 | 7.4 → 5.0 s | 17.2 → 10.6 s | 6.6 → 9.7/min |
+| 4 | 9.5 → 6.9 s | 17.4 → 13.3 s | 23.4 → 31.5/min |
+| 8 | 13.0 → 9.1 s | 21.7 → 17.1 s | 35.9 → 47.8/min |
+
+**Costs:** the KV cache shrinks by 26% (82,700 instead of 111,400 tokens; peak use at 8 concurrent requests 63% instead of 39%); `max-num-seqs` must be lowered to 64, because with the MTP layer loaded the default 256 exceeds the model's state-cache slots (vLLM refused to start).
+
+**Decision:** enabled. 27–38% lower latency and a third more throughput outweigh one classification flip in a classifier already known to be unstable; that instability is the thing to fix.

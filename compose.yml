@@ -10,6 +10,10 @@ services:
       - --max-model-len=${VLLM_MAX_MODEL_LEN:-16384}
       - --gpu-memory-utilization=${VLLM_GPU_MEMORY_UTILIZATION:-0.70}
       - --reasoning-parser=qwen3
+      # Speculative decoding with the model's built-in MTP layer: ~1.6x faster generation,
+      # p50 -27 to -32% in the load test (docs/decisions.md, entry 13)
+      - '--speculative-config={"method":"mtp","num_speculative_tokens":2}'
+      - --max-num-seqs=64                 # with MTP, 256 (default) exceeds the state-cache slots
       - --seed=0
     ports:
       - "8000:8000"
