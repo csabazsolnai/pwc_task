@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-12-05T15:32:58+00:00",
+  "model": "qwen3.5-9b",
+  "prompts": "f7ed5f14910a",
+  "queries": {
+    "test-01": [
+      "difference between provider and deployer definitions AI Act obligations roles responsibilities"
+    ],
+    "test-02": [
+      "obligations of providers of high-risk systems credit scoring"
+    ],
+    "test-03": [],
+    "test-04": [
+      "obligations prohibitions social scoring access to public services high risk AI system",
+      "definition high risk AI system Annex III"
+    ],
+    "test-05": [
+      "obligations of deployers of limited-risk systems regarding disclosure and transparency",
+      "obligations of deployers of high-risk systems regarding disclosure and transparency"
+    ],
+    "test-08": [
+      "obligations providers high-risk systems third-party conformity assessment medical devices"
+    ],
+    "test-10": [],
+    "test-11": [
+      "obligations for providers of high-risk AI systems",
+      "exemptions or specific rules for AI systems used in employment recruitment"
+    ],
+    "test-12": [
+      "obligations for high-risk AI systems already on the market before the application date"
+    ],
+    "test-13": [
+      "AI Act applicability free and open-source licence"
+    ],
+    "test-15": [
+      "obligations of providers of AI systems not classified as high-risk or unacceptable risk"
+    ]
+  },
+  "notes": {
+    "test-03": "plan had no rag_search step",
+    "test-10": "plan had no rag_search step"
+  }
+}

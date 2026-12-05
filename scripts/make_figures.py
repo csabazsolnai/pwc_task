@@ -226,37 +226,36 @@ def _ratio(text: str) -> float:
     return int(a) / int(b)
 
 
-def quality(name: str = "agent_dev_x3_mtp", set_label: str = "dev set") -> None:
-    """Each stage's score: mean over runs, with the min-max range."""
-    runs = [r["summary"] for r in _load(name)]
-    fig, ax = plt.subplots(figsize=(8, 3.8))
-    for y, (_label, get) in enumerate(QUALITY):
-        vals = [get(s) for s in runs]
-        mean = statistics.mean(vals)
-        ax.plot(
-            [min(vals), max(vals)],
-            [y, y],
-            color=ORDINAL[0],
-            linewidth=6,
-            solid_capstyle="round",
-            zorder=2,
-        )
-        ax.plot(mean, y, "o", color=ORDINAL[2], markersize=9, zorder=3)
-        ax.text(
-            1.03,
-            y,
-            f"{mean:.2f}",
-            va="center",
-            fontsize=9,
-            color=TEXT,
-            transform=ax.get_yaxis_transform(),
-        )
-    ax.set_yticks(range(len(QUALITY)), [label for label, _ in QUALITY])
+def quality() -> None:
+    """Each stage's score on the dev and test sets: mean over runs, with the min-max range."""
+    sets = [
+        ("Dev set", _load("final/agent_dev_x3"), CATEGORICAL[0]),
+        ("Test set (held out)", _load("final/agent_test_x3"), CATEGORICAL[1]),
+    ]
+    fig, ax = plt.subplots(figsize=(8, 4.4))
+    for i, (label, runs, color) in enumerate(sets):
+        offset = -0.17 if i == 0 else 0.17
+        for y, (_name, get) in enumerate(QUALITY):
+            vals = [get(r["summary"]) for r in runs]
+            mean = statistics.mean(vals)
+            yy = y + offset
+            if max(vals) > min(vals):
+                ax.plot(
+                    [min(vals), max(vals)], [yy, yy], color=color, alpha=0.35,
+                    linewidth=6, solid_capstyle="round", zorder=2, clip_on=False,
+                )  # fmt: skip
+            ax.plot(mean, yy, "o", color=color, markersize=8, zorder=3,
+                    markeredgecolor="white", markeredgewidth=1.5, clip_on=False,
+                    label=label if y == 0 else None)  # fmt: skip
+            ax.text(1.03, yy, f"{mean:.2f}", va="center", fontsize=8.5, color=TEXT,
+                    transform=ax.get_yaxis_transform())  # fmt: skip
+    ax.set_yticks(range(len(QUALITY)), [name for name, _ in QUALITY])
     ax.invert_yaxis()
-    ax.set_xlim(0, 1)
+    ax.set_xlim(0.6, 1.0)  # a dot plot needs no zero baseline; all scores are above 0.7
     ax.grid(axis="y", visible=False)
-    ax.set_xlabel("share (dot: mean over runs; bar: min–max)")
-    ax.set_title(f"End-to-end quality, {set_label} ({len(runs)} runs, 15 questions)")
+    ax.set_xlabel("share, axis from 0.6 (dot: mean of 3 runs; bar: min–max over the runs)")
+    ax.set_title("End-to-end quality: 15 dev and 15 held-out test questions")
+    ax.legend(ncol=2, loc="upper center", bbox_to_anchor=(0.4, -0.16), fontsize=9)
     fig.savefig(OUT / "quality.png")
     plt.close(fig)
 

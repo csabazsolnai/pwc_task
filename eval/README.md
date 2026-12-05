@@ -51,10 +51,9 @@ The `reference` answer is used when reviewing failures by hand, and optionally b
 | Command | Component | Labels used |
 |---|---|---|
 | `aiact eval retrieval [--set dev\|test] [--rerank] [--regenerate-queries]` | Retriever | `retrieval` |
-| _planned:_ `aiact eval triage`, `aiact eval plan`, `aiact eval classify` | Single nodes and tools | `intent`, tools, `risk_category` |
-| _planned:_ `aiact eval agent` | Full workflow | `articles`, `facts`, `must_not` |
+| `aiact eval agent [--set dev\|test] [--repeat 3]` | Full workflow, scored per stage (triage, classification, evidence, citations, facts) | `intent`, `risk_category`, `articles`, `facts`, `must_not` |
 
-Reports go to `docs/results/<evaluation>_<set>.md` and `.json`.
+Reports go to `docs/results/<evaluation>_<set>.md` and `.json`; the results reported in the main README are in `docs/results/final/`, with a hand audit of the failing answers (`audit.md`). Facts are matched in the answer text only, not in the source list appended to it.
 
 The retriever is scored in two query modes: the question text as the query (a fixed baseline), and the search queries the planner wrote for the question. The planner's queries are kept in a committed snapshot (`eval/queries/planner_<set>.json`), regenerated only with `--regenerate-queries`, so that a change in the planner cannot silently change the retriever's score. The report warns when the prompts have changed since the snapshot.
 

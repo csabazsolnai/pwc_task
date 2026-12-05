@@ -130,7 +130,10 @@ def _classification(state: dict) -> str | None:
 
 
 def score(q: Question, state: dict, latency: float) -> QuestionResult:
-    answer = final_answer(state)
+    answer = final_answer(state)  # with the appended source list, as the user sees it
+    # Facts are matched in the answer text only: the appended source list repeats article
+    # titles ("... obligations for providers and deployers ...") that would match facts.
+    body = state.get("answer", "")
     expected = q.expected
     keys = {p.key for p in state.get("evidence", [])}
     wanted = {parse_ref(r) for r in expected.articles}
@@ -152,8 +155,8 @@ def score(q: Question, state: dict, latency: float) -> QuestionResult:
         evidence=[p.ref for p in state.get("evidence", [])],
         evidence_recall=len(wanted & keys) / len(wanted) if wanted else None,
         cited_recall=len(wanted & provisions(answer)) / len(wanted) if wanted else None,
-        facts_found=[fact_present(f, answer) for f in expected.facts],
-        must_not_found=[str(f.value) for f in expected.must_not if fact_present(f, answer)],
+        facts_found=[fact_present(f, body) for f in expected.facts],
+        must_not_found=[str(f.value) for f in expected.must_not if fact_present(f, body)],
         verdict_ok=(state.get("verdict") or {}).get("ok"),
         retries=max(0, state.get("retries", 0) - 1),
         latency_s=latency,
