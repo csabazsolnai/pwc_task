@@ -12,6 +12,7 @@ LLM calls.
 import json
 import time
 from collections.abc import Iterator
+from contextlib import asynccontextmanager
 from functools import lru_cache
 
 import httpx
@@ -26,10 +27,23 @@ from aiact.index import store
 # FastAPI's built-in OpenTelemetry instrumentation is off: we do not export telemetry, and
 # FastAPI 0.165 calls a logging API that opentelemetry-api 1.46 changed (TypeError on every
 # request). Per-node timings are in the response trace instead.
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Build the graph and load the embedding model before the first request."""
+    from aiact.index.models import embed
+
+    graph()
+    embed(["warm-up"])
+    yield
+
+
 app = FastAPI(
     title="EU AI Act assistant",
     version="0.1.0",
     telemetry={"tracing": False, "metrics": False, "logs": False},
+    lifespan=lifespan,
 )
 
 
@@ -142,12 +156,3 @@ def health() -> dict:
     except Exception as error:  # report any dependency failure as not ready
         raise HTTPException(status_code=503, detail=str(error)) from error
     return {"status": "ok", "chunks": chunks}
-
-
-@app.on_event("startup")
-def warm_up() -> None:
-    """Build the graph and load the embedding model before the first request."""
-    from aiact.index.models import embed
-
-    graph()
-    embed(["warm-up"])
