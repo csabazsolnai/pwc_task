@@ -270,3 +270,16 @@ Throughput plateaus at ~60 questions per minute from about 16 in flight; beyond 
 **Tests for the UI and API, without a GPU.** The UI runs headless in Streamlit's AppTest against a recorded event stream of a real question; the API's streaming contract is tested with the real agent graph and a scripted LLM and search. Both were checked by breaking the code on purpose (not clearing a rewritten draft, dropping the token events, not catching errors): the tests fail.
 
 **Docker.** One image for ingest, API and UI (CPU torch, no virtualenv, non-root); vLLM and Postgres use their official images. Compose starts them in order with health checks: Postgres → `ingest` (one-off, must succeed) → API (needs vLLM healthy) → UI. Restart policies were added after the containers did not come back after a reboot. Checked: a fresh ingest in an empty project produced the same index fingerprint and identical vectors, and the retrieval evaluation run inside the container reproduced the committed results exactly (only timings differ).
+
+## 17. The check fix, measured: 20–25% faster under load
+
+The fresh-clone check (commit `5cc3039`: clone, `docker compose up --build`, every README step, both reproduce scripts) reproduced the quality results within run-to-run range, but the load test came out 20–25% faster than entry 15. The only change in between that affects the work per question is entry 16's fix of the provision check. The load test confirms it (`docs/results/loadtest_checkfix*.md`, 4 in flight, compared with `loadtest_mtp.md`):
+
+| | Before the fix (entry 13) | After |
+|---|---|---|
+| LLM calls per question | 5.7 | 4.9 |
+| Mean time writing answers | 4.8 s | 3.6 s |
+| p50 / p95 | 6.9 / 13.3 s | 5.4 / 11.3 s |
+| Generated tokens/s (vLLM) | 321 | 317 |
+
+Generation speed is unchanged, so the GPU behaved the same: the gain is fewer rewrites, as in the end-to-end evaluation (rewrites per 15 questions: 6.0 → about 1). Peak throughput rises from ~62 to ~74 questions per minute, still limited by the KV cache at 16 in flight. The README reports it as a fourth step rather than replacing the "+ MTP" numbers, so that each step is one measured change. One difference in setup: this run sent requests to the API in its container, the earlier ones to the API run locally; the unchanged generation rate and the drop in LLM calls account for the difference.

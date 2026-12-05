@@ -33,10 +33,10 @@ run() {
 }
 
 echo "Load test at $LEVELS…"
-run --levels "$LEVELS" --name loadtest_mtp
+run --levels "$LEVELS" --name loadtest_checkfix
 if [ -n "$HIGH_LEVELS" ]; then
   echo "Peak capacity at $HIGH_LEVELS…"
-  run --levels "$HIGH_LEVELS" --name loadtest_mtp_high
+  run --levels "$HIGH_LEVELS" --name loadtest_checkfix_high
 fi
 
 python3 scripts/compare_results.py performance "$OUT"

@@ -2,9 +2,9 @@
 
     python scripts/make_figures.py            # writes docs/figures/*.png
 
-Colors: an ordinal blue ramp for the three load-test configurations (an ordered
-progression: baseline -> verifier off -> + MTP), the categorical palette for unordered
-parts. Both validated for colour-vision deficiency and contrast; every figure has its
+Colors: an ordinal blue ramp for the four load-test configurations (an ordered
+progression: baseline -> verifier off -> + MTP -> + check fix), the categorical palette
+for unordered parts. Both validated for colour-vision deficiency and contrast; every figure has its
 numbers in a table in the README.
 """
 
@@ -21,7 +21,7 @@ RESULTS = Path("docs/results")
 OUT = Path("docs/figures")
 
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
-ORDINAL = ["#84b9f3", "#257de0", "#0e3d7e"]  # blue 250 / 450 / 700
+ORDINAL = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]  # blue 250 / 400 / 550 / 700
 CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
 OTHER = "#b3b3b3"
 
@@ -29,8 +29,10 @@ CONFIGS = [
     ("loadtest_baseline", "Initial design"),
     ("loadtest_noverify", "LLM verifier removed"),
     ("loadtest_mtp", "+ speculative decoding (MTP)"),
+    ("loadtest_checkfix", "+ fewer false alarms in the checks"),
 ]
-HIGH_LOAD = "loadtest_mtp_high"  # final configuration at 16 and 32 in flight
+# The last two configurations were also tested at 16 and 32 in flight
+HIGH_LOAD = {"loadtest_mtp": "loadtest_mtp_high", "loadtest_checkfix": "loadtest_checkfix_high"}
 
 plt.rcParams.update(
     {
@@ -66,18 +68,18 @@ def _subtitle(ax, text: str) -> None:
 
 
 def latency() -> None:
-    """p50 and p95 latency per concurrency level, for the three configurations."""
+    """p50 and p95 latency per concurrency level, for each configuration."""
     data = [(label, _load(name)["levels"]) for name, label in CONFIGS]
     levels = [lv["concurrency"] for lv in data[0][1]]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
-    width = 0.26
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
+    width = 0.2
     for ax, pct in zip(axes, ("p50", "p95"), strict=True):
         for i, (label, lvls) in enumerate(data):
-            xs = [j + (i - 1) * (width + 0.02) for j in range(len(levels))]
+            xs = [j + (i - (len(data) - 1) / 2) * (width + 0.015) for j in range(len(levels))]
             vals = [lv["latency_s"][pct] for lv in lvls]
             bars = ax.bar(xs, vals, width, color=ORDINAL[i], label=label, zorder=2)
             if i in (0, len(data) - 1):  # label first and last configuration only
-                ax.bar_label(bars, fmt="%.1f s", padding=2, fontsize=8, color=TEXT)
+                ax.bar_label(bars, fmt="%.1f", padding=2, fontsize=8, color=TEXT)
         ax.set_xticks(range(len(levels)), [f"{c} concurrent" for c in levels])
         ax.grid(axis="x", visible=False)
         ax.set_title(f"{pct} latency")
@@ -99,8 +101,8 @@ def throughput() -> None:
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     for i, (name, label) in enumerate(CONFIGS):
         lvls = _load(name)["levels"]
-        if name == "loadtest_mtp":  # the final configuration was also tested at 16 and 32
-            lvls = lvls + _load(HIGH_LOAD)["levels"]
+        if name in HIGH_LOAD:
+            lvls = lvls + _load(HIGH_LOAD[name])["levels"]
         xs = [lv["concurrency"] for lv in lvls]
         ys = [lv["throughput_per_min"] for lv in lvls]
         ax.plot(xs, ys, color=ORDINAL[i], linewidth=2, marker="o", markersize=7, label=label)
@@ -115,8 +117,8 @@ def throughput() -> None:
         )
     ax.annotate(
         "GPU cache full:\nmore questions only queue",
-        xy=(24, 61),
-        xytext=(17, 38),
+        xy=(24, 72),
+        xytext=(18, 40),
         fontsize=9,
         color=TEXT_2,
         arrowprops={"arrowstyle": "-", "color": TEXT_2, "linewidth": 0.8},
@@ -124,7 +126,7 @@ def throughput() -> None:
     ax.set_xticks([1, 4, 8, 16, 32])
     ax.set_xlabel("questions in flight (simultaneous users)")
     ax.set_ylabel("answered questions per minute")
-    ax.set_ylim(0, 72)
+    ax.set_ylim(0, 85)
     ax.set_title("Throughput: vLLM batches requests until the GPU cache is full")
     ax.legend(loc="upper left", fontsize=9)
     fig.savefig(OUT / "throughput.png")
@@ -143,7 +145,7 @@ COMPONENTS = [
 
 def time_breakdown(concurrency: int = 4) -> None:
     """Where a question's time goes, per configuration (stacked, mean seconds)."""
-    fig, ax = plt.subplots(figsize=(10, 3.2))
+    fig, ax = plt.subplots(figsize=(10, 3.8))
     rows = []
     for name, label in CONFIGS:
         level = next(lv for lv in _load(name)["levels"] if lv["concurrency"] == concurrency)
@@ -170,7 +172,7 @@ def time_breakdown(concurrency: int = 4) -> None:
     ax.grid(axis="y", visible=False)
     ax.set_xlabel(f"mean seconds per question ({concurrency} questions in flight)")
     ax.set_title("Where the time goes: generating the answer dominates")
-    ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.4, -0.3), fontsize=9)
+    ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.4, -0.2), fontsize=9)
     fig.savefig(OUT / "time_breakdown.png")
     plt.close(fig)
 

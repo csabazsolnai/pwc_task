@@ -6,8 +6,8 @@ A chatbot that answers practical questions about the **EU Artificial Intelligenc
 |---|---|
 | Retrieval: expected provision in the top 5 (42 search queries) | **0.95** |
 | Answered fully correctly, dev / held-out test (15 questions each, 3 runs) | **80% / 82%** (automatic check); 82% / 91% after a hand audit of the failures |
-| Median latency, one user | **5.0 s** (from 14.2 s in the initial design) |
-| Peak throughput on one RTX 4090 | **~60 questions per minute** |
+| Median latency, one user | **4.0 s** (from 14.2 s in the initial design); first words of the answer after ~1–2 s (streamed) |
+| Peak throughput on one RTX 4090 | **~74 questions per minute** |
 
 Contents: [Problem](#1-problem-and-goal) · [Architecture](#2-architecture) · [Design decisions](#3-design-decisions) · [Evaluation](#4-evaluation) · [Load test](#5-load-test-and-bottleneck-analysis) · [Running it](#6-installation-and-running) · [Limitations](#7-limitations) · [Repository](#8-repository-layout)
 
@@ -194,26 +194,27 @@ The held-out test set scores as well as the development set: the prompts were no
 
 ## 5. Load test and bottleneck analysis
 
-`aiact loadtest` sends questions from all three sets (220 per configuration, fixed order) to the HTTP API with 1, 4 and 8 questions in flight, records the agent's per-step timings, and samples vLLM's metrics (requests running and waiting, KV-cache use, tokens per second). Hardware: one RTX 4090 (24 GB) for vLLM; embedder on CPU. `scripts/reproduce_performance.sh` reruns the final configuration ([how](#reproducing-the-results)); the two earlier ones need the LLM review switched back on (`VERIFY_LLM=true` for the API) and, for the first, MTP removed from `compose.yml`.
+`aiact loadtest` sends questions from all three sets (220 per configuration, fixed order) to the HTTP API with 1, 4 and 8 questions in flight, records the agent's per-step timings, and samples vLLM's metrics (requests running and waiting, KV-cache use, tokens per second). Hardware: one RTX 4090 (24 GB) for vLLM; embedder on CPU. `scripts/reproduce_performance.sh` reruns the final configuration ([how](#reproducing-the-results)). Re-measuring the earlier ones needs the code or settings of their time: the check fix reverted (third), the LLM review switched back on (`VERIFY_LLM=true` for the API, second) and MTP removed from `compose.yml` (first).
 
 ![Latency per configuration](docs/figures/latency.png)
 
-| Questions in flight | p50: initial → verifier removed → + MTP | p95: initial → verifier removed → + MTP |
+| Questions in flight | p50: initial → verifier removed → + MTP → + check fix | p95: initial → verifier removed → + MTP → + check fix |
 |---|---|---|
-| 1 | 14.2 → 7.4 → **5.0 s** | 27.1 → 17.2 → **10.6 s** |
-| 4 | 15.7 → 9.5 → **6.9 s** | 28.3 → 17.4 → **13.3 s** |
-| 8 | 21.7 → 13.0 → **9.1 s** | 37.3 → 21.7 → **17.1 s** |
+| 1 | 14.2 → 7.4 → 5.0 → **4.0 s** | 27.1 → 17.2 → 10.6 → **9.7 s** |
+| 4 | 15.7 → 9.5 → 6.9 → **5.4 s** | 28.3 → 17.4 → 13.3 → **11.3 s** |
+| 8 | 21.7 → 13.0 → 9.1 → **6.9 s** | 37.3 → 21.7 → 17.1 → **15.5 s** |
 
-Median latency by route (final configuration, 4 in flight): out of scope 0.9 s, simple 5.8 s, complex 10.8 s.
+Median latency by route (final configuration, 4 in flight): out of scope 0.9 s, simple 5.0 s, complex 9.4 s. The answer is streamed to the UI token by token, so its first words appear after triage, search and the first token, ~1–2 s on a simple question, while the rest is still being written.
 
 ### The bottleneck: generating text
 
 ![Where the time goes](docs/figures/time_breakdown.png)
 
-Writing the answer takes about two thirds of every question's time; the other LLM calls (triage, planning, classification, grading) most of the rest. Retrieval (~0.2 s) and the code tools (milliseconds) are negligible. One request generates ~62 tokens per second, so the answer alone takes seconds. The two optimizations follow from this:
+Writing the answer takes the largest share of every question's time (about two thirds initially, over half now); the other LLM calls (triage, planning, classification, grading) most of the rest. Retrieval (~0.2 s) and the code tools (milliseconds) are negligible. One request generates ~62 tokens per second, so the answer alone takes seconds. The three optimizations follow from this, each measured on its own:
 
 1. **LLM self-review removed.** It rejected nearly every answer, so most answers were written twice, without a measurable quality gain (3 runs each). Halved latency.
 2. **Speculative decoding with Qwen3.5's built-in multi-token-prediction (MTP) layer.** The layer drafts two tokens; the model verifies them in one pass (2.4 tokens per step on average, 70% of drafts accepted): 68 → ~110 tokens per second. It also speeds up the short JSON outputs of triage, planning and classification (−40 to −55%). Outputs are not bit-identical (batched verification changes near-ties in wording); answer quality stayed within the run-to-run range. Cost: 26% of the KV cache.
+3. **Fewer false alarms in the code checks.** The check that every provision named in an answer is among its sources rejected correct answers that cited, say, Article 6(2) from Annex III, whose own text names Article 6(2). Each false alarm meant writing the answer again. Provisions named inside a source now count as grounded: LLM calls per question fell from 5.7 to 4.9, and the time spent writing answers by a quarter (4.8 → 3.6 s at 4 in flight). A quality fix that also paid off in speed.
 
 The baseline run also exposed a crash under load — an answer check parsed an amount across a line break — which was fixed before the comparison runs.
 
@@ -223,11 +224,11 @@ The baseline run also exposed a crash under load — an answer check parsed an a
 
 | Questions in flight | 1 | 4 | 8 | 16 | 32 |
 |---|---|---|---|---|---|
-| Throughput (per minute) | 9.7 | 31.5 | 47.8 | **62.0** | 59.7 |
-| p50 latency | 5.0 s | 6.9 s | 9.1 s | 14.1 s | 26.5 s |
-| KV cache used (max) | 14% | 39% | 63% | 100% | 100% |
+| Throughput (per minute) | 11.6 | 38.0 | 56.9 | **74.3** | 69.5 |
+| p50 latency | 4.0 s | 5.4 s | 6.9 s | 10.4 s | 21.2 s |
+| KV cache used (max) | 11% | 35% | 67% | 100% | 100% |
 
-vLLM batches concurrent requests, so throughput grows with concurrency until **~60 questions per minute at about 16 in flight**. There the KV cache is full: vLLM keeps ~13 requests running, queues the rest, and latency grows with no gain in throughput. MTP's cache cost is the trade-off: free speed at low load, the binding constraint at peak.
+vLLM batches concurrent requests, so throughput grows with concurrency until **~74 questions per minute at about 16 in flight**. There the KV cache is full: vLLM keeps ~13 requests running, queues the rest, and latency grows with no gain in throughput. MTP's cache cost is the trade-off: free speed at low load, the binding constraint at peak.
 
 ### Further optimizations (not implemented)
 
@@ -235,7 +236,6 @@ vLLM batches concurrent requests, so throughput grows with concurrency until **~
 |---|---|---|
 | FP8 KV cache (`--kv-cache-dtype fp8`) | ~2× cache: higher peak throughput | Small quality risk, to be measured |
 | Larger GPU-memory share for vLLM (0.70 now) | More cache | The GPU also drives the desktop on this machine |
-| Stream the answer to the UI | First words after ~2–3 s instead of the full latency | Perceived latency only |
 | Run independent plan steps in parallel (LangGraph `Send`) | ~1–2 s on complex questions | Dependent steps still wait for the classification |
 | Shorter answers | Generation time is proportional to length | Less complete answers |
 | Fewer LLM calls (merge triage and planning; no grading) | ~0.5–1.5 s | Quality risk; grading shortens prompts |

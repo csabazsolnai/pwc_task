@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "description": "Levels 1:20,4:100,8:100; questions from the dev, test and retrieval sets (shuffled, seed 0); one RTX 4090 shared by vLLM (Qwen3.5-9B FP8); embedder on CPU."
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 20,
+      "errors": 0,
+      "wall_s": 103.74758848599959,
+      "throughput_per_min": 11.566533907069427,
+      "latency_s": {
+        "mean": 5.185370740650251,
+        "p50": 4.038969467001152,
+        "p90": 9.718778042999475,
+        "p95": 9.748501242000202,
+        "p99": 10.160474701002386,
+        "max": 10.160474701002386
+      },
+      "latency_by_intent_p50_s": {
+        "complex": 8.741060755000944,
+        "simple": 3.75716126000043,
+        "out_of_scope": 0.7063351779979712
+      },
+      "requests_by_intent": {
+        "complex": 7,
+        "simple": 12,
+        "out_of_scope": 1
+      },
+      "llm_calls_mean": 4.8,
+      "node_ms_mean": {
+        "synthesize": 3003.3,
+        "analyze": 744.55,
+        "tool: classify_risk": 519.7,
+        "plan": 373.1,
+        "search: grade": 315.25,
+        "search: retrieval": 162.8,
+        "search: expand": 29.45,
+        "search: rewrite": 11.45,
+        "tool: get_deadline": 5.0,
+        "tool: calculate_fine": 2.35,
+        "verify": 0.85
+      },
+      "node_share": {
+        "analyze": 0.1440748480978366,
+        "plan": 0.07219706644994002,
+        "search: rewrite": 0.002215643020240721,
+        "search: retrieval": 0.031502767134951044,
+        "search: grade": 0.06100274778435698,
+        "search: expand": 0.005698749951623515,
+        "synthesize": 0.5811563915012191,
+        "verify": 0.0001644800495375208,
+        "tool: classify_risk": 0.10056503734664654,
+        "tool: get_deadline": 0.0009675297031618871,
+        "tool: calculate_fine": 0.00045473896048608693
+      },
+      "vllm": {
+        "running_mean": 0.912621359223301,
+        "running_max": 1.0,
+        "waiting_max": 0.0,
+        "kv_cache_max": 0.11055276381909551,
+        "generation_tokens_per_s": 101.54731927068057
+      },
+      "errors_detail": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 100,
+      "errors": 0,
+      "wall_s": 158.0066929120003,
+      "throughput_per_min": 37.9730749971561,
+      "latency_s": {
+        "mean": 6.181652032239835,
+        "p50": 5.366478673000529,
+        "p90": 10.872860327002854,
+        "p95": 11.293812464002258,
+        "p99": 13.999000807998527,
+        "max": 15.829023779999261
+      },
+      "latency_by_intent_p50_s": {
+        "simple": 4.999933834998956,
+        "complex": 9.415869919997931,
+        "out_of_scope": 0.9101845180011878
+      },
+      "requests_by_intent": {
+        "simple": 65,
+        "complex": 30,
+        "out_of_scope": 5
+      },
+      "llm_calls_mean": 4.9,
+      "node_ms_mean": {
+        "synthesize": 3584.36,
+        "analyze": 980.8,
+        "search: grade": 490.88,
+        "tool: classify_risk": 486.73,
+        "plan": 376.2,
+        "search: retrieval": 172.12,
+        "search: rewrite": 45.98,
+        "search: expand": 22.69,
+        "tool: get_deadline": 4.48,
+        "verify": 1.04,
+        "tool: calculate_fine": 0.91
+      },
+      "node_share": {
+        "analyze": 0.15906094362969678,
+        "search: rewrite": 0.007456792606131177,
+        "search: retrieval": 0.027913508990154375,
+        "search: grade": 0.07960831566980583,
+        "search: expand": 0.00367974389371719,
+        "synthesize": 0.5812924999067496,
+        "verify": 0.00016866168574111406,
+        "plan": 0.06101012132289144,
+        "tool: get_deadline": 0.0007265426462694143,
+        "tool: classify_risk": 0.07893529067381966,
+        "tool: calculate_fine": 0.0001475789750234748
+      },
+      "vllm": {
+        "running_mean": 3.477707006369427,
+        "running_max": 4.0,
+        "waiting_max": 2.0,
+        "kv_cache_max": 0.3467336683417085,
+        "generation_tokens_per_s": 317.36696246946383
+      },
+      "errors_detail": []
+    },
+    {
+      "concurrency": 8,
+      "requests": 100,
+      "errors": 0,
+      "wall_s": 105.38839808899866,
+      "throughput_per_min": 56.932263027027936,
+      "latency_s": {
+        "mean": 8.159053740249947,
+        "p50": 6.894297937000374,
+        "p90": 14.053033871998196,
+        "p95": 15.460254399000405,
+        "p99": 16.95265890900191,
+        "max": 17.95583298800193
+      },
+      "latency_by_intent_p50_s": {
+        "simple": 6.237306286999228,
+        "complex": 12.680792129998736,
+        "out_of_scope": 1.1166754000005312
+      },
+      "requests_by_intent": {
+        "simple": 65,
+        "complex": 31,
+        "out_of_scope": 4
+      },
+      "llm_calls_mean": 4.92,
+      "node_ms_mean": {
+        "synthesize": 4571.57,
+        "analyze": 1311.88,
+        "tool: classify_risk": 765.34,
+        "search: grade": 678.09,
+        "plan": 584.98,
+        "search: retrieval": 156.82,
+        "search: rewrite": 45.08,
+        "search: expand": 22.5,
+        "tool: get_deadline": 5.26,
+        "tool: calculate_fine": 1.44,
+        "verify": 0.94
+      },
+      "node_share": {
+        "analyze": 0.16108743967877798,
+        "search: rewrite": 0.005535431427203183,
+        "search: retrieval": 0.019256130355235206,
+        "search: grade": 0.08326354694925035,
+        "search: expand": 0.0027628040619359275,
+        "synthesize": 0.5613489851299746,
+        "verify": 0.00011542381414310097,
+        "plan": 0.07183044978450129,
+        "tool: classify_risk": 0.09397708714497968,
+        "tool: get_deadline": 0.000645882194034799,
+        "tool: calculate_fine": 0.00017681945996389937
+      },
+      "vllm": {
+        "running_mean": 7.104761904761904,
+        "running_max": 8.0,
+        "waiting_max": 3.0,
+        "kv_cache_max": 0.6733668341708543,
+        "generation_tokens_per_s": 486.83415160422504
+      },
+      "errors_detail": []
+    }
+  ]
+}

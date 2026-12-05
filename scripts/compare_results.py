@@ -78,7 +78,7 @@ def quality(out: Path) -> None:
 
 def performance(out: Path) -> None:
     rows = []
-    for name in ("loadtest_mtp", "loadtest_mtp_high"):
+    for name in ("loadtest_checkfix", "loadtest_checkfix_high"):
         committed, reproduced = _load(COMMITTED / f"{name}.json"), _load(out / f"{name}.json")
         if not committed:
             continue
