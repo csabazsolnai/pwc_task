@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reproduce the load test of the README (section 5) with Docker, and compare it with the
-# committed results. Needs only Docker with GPU support; about 40 minutes on one RTX 4090.
+# committed results. Needs only Docker with GPU support; about 10 minutes on one RTX 4090.
 # Run it on an otherwise idle GPU: latency depends on what else runs on it.
 #
 #   scripts/reproduce_performance.sh                     # results in results/performance/

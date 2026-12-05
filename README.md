@@ -271,7 +271,7 @@ Two scripts rerun everything behind the numbers in this README, with Docker only
 
 ```bash
 scripts/reproduce_quality.sh        # retrieval and end-to-end evaluation, dev and test (~6 min)
-scripts/reproduce_performance.sh    # load test at 1, 4, 8, 16 and 32 in flight (~40 min)
+scripts/reproduce_performance.sh    # load test at 1, 4, 8, 16 and 32 in flight (~10 min)
 ```
 
 Times are on one RTX 4090, after the first start. The scripts start the system if needed, write to `results/quality/` and `results/performance/` (the committed results in `docs/results/` are not touched; each folder has a `run.log`), and end with a comparison. From a run of `reproduce_quality.sh`:
