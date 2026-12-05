@@ -232,3 +232,31 @@ Within the noise, except one consistent change: dev-12 (nude-image app) was clas
 **Costs:** the KV cache shrinks by 26% (82,700 instead of 111,400 tokens; peak use at 8 concurrent requests 63% instead of 39%); `max-num-seqs` must be lowered to 64, because with the MTP layer loaded the default 256 exceeds the model's state-cache slots (vLLM refused to start).
 
 **Decision:** enabled. 27–38% lower latency and a third more throughput outweigh one classification flip in a classifier already known to be unstable; that instability is the thing to fix.
+
+## 14. The LLM verifier, re-checked over repeated runs; a correction to entry 13
+
+Entry 11's verifier comparison used single runs, made before the run-to-run variance was known. Re-run with 3 runs each, both with MTP (`docs/results/agent_dev_x3_mtp.md`, `docs/results/agent_dev_verifyllm_x3.md`):
+
+| Dev set, 3 runs | LLM review off | LLM review on |
+|---|---|---|
+| Fully correct | 11.3 (11–12) | 11.0 (10–12) |
+| Facts found | 0.91 | 0.89 |
+| Citation recall | 0.97 | 0.94 |
+| Rewrites triggered | 6.0 | 13.7 |
+| Median latency (4 in parallel) | 12.0 s | 18.4 s |
+
+No measurable quality benefit, 53% more latency; the review still asks for a rewrite on nearly every question. The decision stands: answers are grounded by the deterministic code checks (citations exist, provisions come from the sources, amounts are found in tool results or sources), which remain on. By hand, the LLM review was once seen catching a real error (entry 10); its problem is precision, not that it never finds anything.
+
+**Correction to entry 13:** with the LLM review on, dev-12 was classified correctly in 2 of 3 runs, also with MTP. Classification happens before `verify`, so the review cannot affect it: the "consistent" 0/3 attributed to MTP was more likely the classifier's run-to-run instability showing up three times in a row. Risk-category accuracy is therefore only meaningful as a range over runs (0.78–0.94 across these six MTP runs).
+
+## 15. Peak capacity: ~60 questions per minute, limited by KV-cache memory
+
+Load test of the final configuration at 16 and 32 questions in flight (`docs/results/loadtest_mtp_high.md`), continuing entry 13's 1/4/8:
+
+| In flight | Throughput | p50 | p95 | vLLM running (mean / max) | Waiting (max) | KV cache (max) |
+|---|---|---|---|---|---|---|
+| 8 | 47.8/min | 9.1 s | 17.1 s | 7.1 / 8 | 1 | 63% |
+| 16 | 62.0/min | 14.1 s | 26.3 s | 12.9 / 16 | 5 | 100% |
+| 32 | 59.7/min | 26.5 s | 50.5 s | 13.0 / 20 | 20 | 100% |
+
+Throughput plateaus at ~60 questions per minute from about 16 in flight; beyond that latency grows with no gain (p50 doubles from 16 to 32). The limit is GPU memory for the KV cache: it is full at 16 and 32, vLLM keeps ~13 requests running and queues the rest, and generation stays at ~610 tokens/s. MTP's 26% cache cost (entry 13) is the trade-off here: free speed at low load, the binding constraint at peak load. Ways to raise the peak: an FP8 KV cache (`--kv-cache-dtype fp8`, about twice the capacity; quality to be checked), a larger GPU-memory share for vLLM (0.70 now; the rest is mostly the desktop), shorter prompts (a smaller evidence budget), more GPUs or replicas.
