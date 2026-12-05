@@ -1,6 +1,20 @@
+# The whole system: `docker compose up --build`, then open http://localhost:8501.
+# vLLM needs an NVIDIA GPU (about 17 GB of its memory at the default settings).
+
+x-app: &app
+  build: .
+  image: aiact:latest
+  environment:
+    DATABASE_URL: postgresql://aiact:aiact@postgres:5432/aiact
+    LLM_BASE_URL: http://vllm:8000/v1
+    LLM_SERVED_NAME: ${LLM_SERVED_NAME:-qwen3.5-9b}
+  volumes:
+    - models:/home/app/.cache/huggingface   # the embedding model, downloaded once
+
 services:
   vllm:
     image: vllm/vllm-openai:v0.34.0
+    restart: unless-stopped
     command:
       - ${LLM_MODEL:-Qwen/Qwen3.5-9B}
       - --revision=${LLM_MODEL_REVISION:-c202236235762e1c871ad0ccb60c8ee5ba337b9a}
@@ -36,6 +50,7 @@ services:
 
   postgres:
     image: pgvector/pgvector:0.8.7-pg18-trixie
+    restart: unless-stopped
     environment:
       POSTGRES_USER: aiact
       POSTGRES_PASSWORD: aiact
@@ -50,5 +65,44 @@ services:
       timeout: 5s
       retries: 20
 
+  # One-off job: parse, chunk, embed and index the corpus. Does nothing if the index is
+  # already up to date (the corpus, chunking and questions are fingerprinted).
+  ingest:
+    <<: *app
+    command: ["aiact", "ingest"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      ingest:
+        condition: service_completed_successfully
+      vllm:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+
+  ui:
+    <<: *app
+    restart: unless-stopped
+    command: ["streamlit", "run", "src/aiact/ui/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      API_URL: http://api:8080
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   pgdata:
+  models:

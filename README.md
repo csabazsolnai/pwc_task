@@ -198,28 +198,59 @@ vLLM batches concurrent requests, so throughput grows with concurrency until **~
 
 ## 6. Installation and running
 
-Requirements: Linux, an NVIDIA GPU with ≥ 20 GB free memory, Docker with the NVIDIA container toolkit, Python 3.12 and Poetry. _A one-command Docker setup (UI, API, ingestion) is in progress; the steps below run the components locally._
+Requirements: Linux, an NVIDIA GPU with ≥ 20 GB free memory (vLLM takes 70% of a 24 GB card), Docker with Compose and the [NVIDIA container toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+
+### With Docker (everything)
+
+```bash
+git clone https://github.com/csabazsolnai/pwc_task.git && cd pwc_task
+docker compose up -d --build
+```
+
+Then open **http://localhost:8501**. The first start takes a while: vLLM downloads the model (~19 GB, into `~/.cache/huggingface` on the host) and the one-off `ingest` job downloads the embedding model and indexes the Act (~4 minutes on CPU). Later starts take about a minute, and `ingest` skips indexing when the corpus, chunking and generated questions are unchanged. `docker compose ps` shows the progress; the UI starts once the API is healthy.
+
+| Service | What it is | Port |
+|---|---|---|
+| `vllm` | Qwen3.5-9B behind an OpenAI-compatible API (GPU) | 8000 |
+| `postgres` | pgvector: vectors, full text, metadata | 5433 |
+| `ingest` | one-off: parse, chunk, embed and index the corpus | – |
+| `api` | FastAPI + the LangGraph agent: `POST /ask`, `POST /ask/stream`, `GET /health` | 8080 |
+| `ui` | Streamlit | 8501 |
+
+`ingest`, `api` and `ui` share one image ([Dockerfile](Dockerfile): Python 3.12, CPU build of torch, non-root user). The corpus snapshot and the generated search questions are part of the repository, so indexing needs neither the network for the text nor the LLM; an index built in a fresh container is identical to the one the results were measured on (same fingerprint and vectors).
+
+The evaluations run in the same image; mount a folder for the results:
+
+```bash
+docker compose run --rm -v ./docs/results:/app/docs/results api aiact eval retrieval --set retrieval
+docker compose run --rm -v ./docs/results:/app/docs/results api aiact eval agent --set dev --repeat 3
+```
+
+### Locally (for development)
+
+Python 3.12 and Poetry; vLLM and Postgres still run in Docker.
 
 ```bash
 python3 -m venv venv && source venv/bin/activate
 pip install poetry && poetry install          # torch is the CPU build
 
-docker compose up -d vllm postgres            # first start downloads ~19 GB of weights
+docker compose up -d vllm postgres
 aiact download                                # pinned corpus (also committed)
-aiact ingest                                  # parse, chunk, embed, index (~2 min on CPU)
+aiact ingest                                  # parse, chunk, embed, index
 
 aiact ask "Is a CV screening tool high-risk?" # one question, with its trace
-uvicorn aiact.api.main:app --port 8080        # HTTP API: POST /ask
+uvicorn aiact.api.main:app --port 8080        # the API
+streamlit run src/aiact/ui/app.py             # the UI, at http://localhost:8501
 ```
 
-Evaluations and load test:
+Evaluations, load test and tests:
 
 ```bash
 aiact eval retrieval --set retrieval          # retriever, 42 search queries
 aiact eval agent --set dev --repeat 3         # end to end, 3 runs
 aiact loadtest --levels 1:20,4:100,8:100      # needs the API running
 python scripts/make_figures.py                # README figures from docs/results
-pytest                                        # 70 unit tests, no GPU or database needed
+pytest                                        # 84 tests (incl. UI and API), no GPU or database needed
 ```
 
 If Hugging Face downloads stall, set `HF_HUB_DISABLE_XET=1`.
@@ -241,7 +272,8 @@ src/aiact/
   rag/       retrieval functions, evidence passages, RAG subgraph
   tools/     classify_risk, get_deadline, calculate_fine
   agent/     state, prompts, schemas, code checks, main graph
-  api/       FastAPI app
+  api/       FastAPI app (answers, and streamed steps and tokens)
+  ui/        Streamlit app
   eval/      retrieval and end-to-end evaluations
   loadtest/  load test
 eval/        question sets (dev, test, retrieval) and frozen planner queries

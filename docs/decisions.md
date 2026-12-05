@@ -260,3 +260,13 @@ Load test of the final configuration at 16 and 32 questions in flight (`docs/res
 | 32 | 59.7/min | 26.5 s | 50.5 s | 13.0 / 20 | 20 | 100% |
 
 Throughput plateaus at ~60 questions per minute from about 16 in flight; beyond that latency grows with no gain (p50 doubles from 16 to 32). The limit is GPU memory for the KV cache: it is full at 16 and 32, vLLM keeps ~13 requests running and queues the rest, and generation stays at ~610 tokens/s. MTP's 26% cache cost (entry 13) is the trade-off here: free speed at low load, the binding constraint at peak load. Ways to raise the peak: an FP8 KV cache (`--kv-cache-dtype fp8`, about twice the capacity; quality to be checked), a larger GPU-memory share for vLLM (0.70 now; the rest is mostly the desktop), shorter prompts (a smaller evidence budget), more GPUs or replicas.
+
+## 16. Streaming, UI tests and Docker
+
+**Streaming.** The answer is generated last and takes about two thirds of a question's time (entry 12), so the UI streams it: `synthesize` sends each token through LangGraph's custom stream (`get_stream_writer`), and `POST /ask/stream` forwards the steps and tokens as NDJSON. On a simple question the first word appears after ~1.5 s instead of the full answer after ~5 s. A rewrite after a failed check starts a new answer (`answer_start` with `attempt: 2`), and the UI clears the draft.
+
+**A false alarm in the code checks.** Answers citing Article 6(2) were rejected when only Annex III was among the sources, although Annex III's own text names Article 6(2). Provisions named inside a source's text now count as grounded.
+
+**Tests for the UI and API, without a GPU.** The UI runs headless in Streamlit's AppTest against a recorded event stream of a real question; the API's streaming contract is tested with the real agent graph and a scripted LLM and search. Both were checked by breaking the code on purpose (not clearing a rewritten draft, dropping the token events, not catching errors): the tests fail.
+
+**Docker.** One image for ingest, API and UI (CPU torch, no virtualenv, non-root); vLLM and Postgres use their official images. Compose starts them in order with health checks: Postgres → `ingest` (one-off, must succeed) → API (needs vLLM healthy) → UI. Restart policies were added after the containers did not come back after a reboot. Checked: a fresh ingest in an empty project produced the same index fingerprint and identical vectors, and the retrieval evaluation run inside the container reproduced the committed results exactly (only timings differ).
