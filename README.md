@@ -316,7 +316,7 @@ aiact eval retrieval --set retrieval          # retriever, 42 search queries
 aiact eval agent --set dev --repeat 3         # end to end, 3 runs
 aiact loadtest --levels 1:20,4:100,8:100      # needs the API running
 python scripts/make_figures.py                # README figures from docs/results
-pytest                                        # 84 tests (incl. UI and API), no GPU or database needed
+pytest                                        # 85 tests (incl. UI and API), no GPU or database needed
 ```
 
 If Hugging Face downloads stall, set `HF_HUB_DISABLE_XET=1`.

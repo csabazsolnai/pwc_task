@@ -7,7 +7,7 @@ Two sets, written before the retrieval and agent code so that the questions are 
 | `dev_set.yaml` | 15 | Development: run as often as needed while improving prompts and retrieval; every change is checked against all questions for regressions. |
 | `test_set.yaml` | 15 | Held out: run only at milestones and reported in the README. Failures are diagnosed and reported, not tuned away. Any fix prompted by a test failure is disclosed. |
 
-Both sets cover the same question types: definitions, scope, risk classification, prohibited practices, roles, transparency, application dates, fines, the 2026 amendment, multi-part questions, out-of-scope questions and vague questions. Both are in English. A Hungarian set, translated from a subset of these questions, is planned, so that the same questions can be compared across the two languages.
+Both sets cover the same question types: definitions, scope, risk classification, prohibited practices, roles, transparency, application dates, fines, the 2026 amendment, multi-part questions, out-of-scope questions and vague questions. Both are in English. A Hungarian set, translated from a subset of these questions, would allow comparing the same questions across the two languages (the corpus is available in Hungarian and the embedding model is multilingual); it is not part of this version.
 
 ## Format
 

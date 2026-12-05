@@ -1,6 +1,6 @@
 # Design: EU AI Act Compliance Assistant (Agentic RAG)
 
-Status: agreed, 2026-12-04. Decisions are listed in section 12; changes made during the build are logged in `docs/decisions.md`.
+Status: agreed, 2026-12-04, before the build. This is the plan as written then; the [README](../README.md) describes the system as built, and every change made during the build is logged, with its reason, in [decisions.md](decisions.md).
 
 ## 1. Problem and goal
 
