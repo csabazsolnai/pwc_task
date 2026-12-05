@@ -31,6 +31,7 @@ from collections.abc import Callable
 from datetime import date
 from functools import wraps
 
+from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 
 from aiact.agent import prompts
@@ -294,7 +295,11 @@ def build_agent_graph(llm: LLM | None = None, rag_graph=None):
     def synthesize(state: AgentState) -> dict:
         evidence, evidence_text, tool_text = _context(state)
         language = {"hu": "Hungarian"}.get(state.get("language", "en"), "English")
-        result = llm.complete(
+        # Stream the answer: with stream_mode="custom", callers (the API) receive each token
+        # as it is generated; otherwise the writes are ignored.
+        write = get_stream_writer()
+        write({"type": "answer_start", "attempt": state.get("retries", 0) + 1})
+        result = llm.complete_stream(
             prompts.SYNTHESIZE_SYSTEM.format(today=f"{today():%-d %B %Y}", language=language),
             prompts.synthesize_user_message(
                 state["question"],
@@ -303,6 +308,7 @@ def build_agent_graph(llm: LLM | None = None, rag_graph=None):
                 evidence_text,
                 state.get("feedback", ""),
             ),
+            on_token=lambda text: write({"type": "token", "text": text}),
         )
         return {
             "answer": result.text,
@@ -311,6 +317,9 @@ def build_agent_graph(llm: LLM | None = None, rag_graph=None):
                 "completion_tokens": result.completion_tokens,
                 "sources": [p.ref for p in evidence],
                 "truncated": result.truncated,
+                "first_token_ms": round(result.first_token_s * 1000)
+                if result.first_token_s is not None
+                else None,
             },
         }
 

@@ -2,7 +2,8 @@
 
 A model checking its own answer misses things, so these are checked by code first:
 - every citation [n] refers to an existing source;
-- every article or annex the answer names is among the sources (no recalled provisions);
+- every article or annex the answer names is among the sources, or named in their text
+  (no provisions recalled from memory);
 - every euro amount in the answer appears in a tool result or a source.
 """
 
@@ -48,7 +49,9 @@ def check_answer(answer: str, evidence: list[Passage], tool_text: str) -> list[s
         problems.append(f"Citations {bad} do not refer to any source (there are {len(evidence)}).")
     if evidence and not cited:
         problems.append("The answer cites no sources.")
-    known = {p.key for p in evidence}
+    # A provision is grounded if it is a source, or named inside one: Annex III is titled
+    # "High-risk AI systems referred to in Article 6(2)", so citing Article 6 from it is fine.
+    known = {p.key for p in evidence} | provisions("\n".join(p.text for p in evidence))
     unknown = sorted(f"{k.title()} {n}" for k, n in provisions(answer) - known)
     if unknown:
         problems.append(

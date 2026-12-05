@@ -100,3 +100,10 @@ def test_check_answer_catches_ungrounded_citations_provisions_and_amounts():
     assert check_answer("The cap is EUR 15 million [1] under Article 99.", evidence, "") == []
     problems = check_answer("See Article 49 [2]; the fine is EUR 20 million.", evidence, "")
     assert len(problems) == 3  # bad citation, unknown provision, ungrounded amount
+
+
+def test_provisions_named_inside_a_source_are_grounded():
+    # Regression: Annex III's text refers to Article 6(2); citing it caused a needless rewrite.
+    annex = Passage("Annex III", "annex", "III", "", None, False, [], "referred to in Article 6(2)")
+    assert check_answer("High-risk under Annex III [1] and Article 6(2) [1].", [annex], "") == []
+    assert check_answer("See Article 49 [1].", [annex], "") != []

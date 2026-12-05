@@ -1,0 +1,8 @@
+# No usage statistics. An explicit address also stops Streamlit from looking up the
+# machine's public IP address at start-up (Docker overrides it with --server.address=0.0.0.0).
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+address = "localhost"

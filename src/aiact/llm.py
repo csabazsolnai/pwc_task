@@ -1,6 +1,7 @@
 """Client for the local LLM served by vLLM through its OpenAI-compatible API."""
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from openai import OpenAI
@@ -24,6 +25,7 @@ class TextResult:
     prompt_tokens: int
     completion_tokens: int
     truncated: bool
+    first_token_s: float | None = None  # time to the first token, when streamed
 
 
 class LLMOutputTruncated(RuntimeError):
@@ -95,4 +97,43 @@ class LLM:
             prompt_tokens=usage.prompt_tokens if usage else 0,
             completion_tokens=usage.completion_tokens if usage else 0,
             truncated=response.choices[0].finish_reason == "length",
+        )
+
+    def complete_stream(
+        self, system: str, user: str, on_token: Callable[[str], None], max_tokens: int = 1200
+    ) -> TextResult:
+        """Like `complete`, but calls `on_token` with each piece of text as it is generated."""
+        start = time.perf_counter()
+        first: float | None = None
+        parts: list[str] = []
+        finish, usage = None, None
+        stream = self.client.chat.completions.create(
+            model=self.settings.llm_served_name,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            temperature=self.settings.llm_temperature,
+            seed=self.settings.llm_seed,
+            max_tokens=max_tokens,
+            stream=True,
+            stream_options={"include_usage": True},
+            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+        )
+        for chunk in stream:
+            if chunk.usage:
+                usage = chunk.usage
+            if not chunk.choices:
+                continue
+            delta = chunk.choices[0].delta.content or ""
+            if delta:
+                if first is None:
+                    first = time.perf_counter() - start
+                parts.append(delta)
+                on_token(delta)
+            finish = chunk.choices[0].finish_reason or finish
+        return TextResult(
+            text="".join(parts).strip(),
+            latency_s=time.perf_counter() - start,
+            prompt_tokens=usage.prompt_tokens if usage else 0,
+            completion_tokens=usage.completion_tokens if usage else 0,
+            truncated=finish == "length",
+            first_token_s=first,
         )
