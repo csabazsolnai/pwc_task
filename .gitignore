@@ -22,3 +22,6 @@ data/processed/
 .vscode/
 .idea/
 .DS_Store
+
+# Reproduced results (scripts/reproduce_*.sh); the reported ones are in docs/results/
+/results/

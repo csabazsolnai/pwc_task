@@ -5,7 +5,7 @@ A chatbot that answers practical questions about the **EU Artificial Intelligenc
 | | |
 |---|---|
 | Retrieval: expected provision in the top 5 (42 search queries) | **0.95** |
-| End-to-end quality (15 development questions, 3 runs) | _to be added_ |
+| Answered fully correctly, dev / held-out test (15 questions each, 3 runs) | **80% / 82%** (automatic check); 82% / 91% after a hand audit of the failures |
 | Median latency, one user | **5.0 s** (from 14.2 s in the initial design) |
 | Peak throughput on one RTX 4090 | **~60 questions per minute** |
 
@@ -127,28 +127,74 @@ Two question sets were written **before** the retrieval and agent code, from the
 
 ![Retrieval recall by method](docs/figures/retrieval.png)
 
-| Method | 42 search queries: recall@5 | Dev questions as asked | Dev, planner's queries | Latency |
-|---|---|---|---|---|
-| Keyword (Postgres ts_rank) | 0.86 | 0.78 | 0.58 | 13 ms |
-| Keyword (BM25) | 0.93 | 0.68 | 0.68 | 2 ms |
-| Dense (bge-m3) | 0.93 | 0.78 | 0.72 | 47 ms |
-| Hybrid | 0.90 | 0.78 | 0.72 | 46 ms |
-| **Hybrid, one chunk per article** | **0.95** | **0.78** | **0.75** | 45 ms |
-| RAG subgraph (+ LLM grading) | 0.93 | 0.78 | 0.75 | 510 ms |
+Recall@5 (expected provisions among the top 5, article level):
 
-The 42 search queries were also used to choose between retrieval variants (BM25 vs `ts_rank`, generated questions, one chunk per article), so they act as a retrieval development set; the held-out test questions with retrieval labels are the independent check (to be run with the test-set evaluation). They are kept apart from the development questions because they measure different things: one expected provision per search query, the input the retriever actually gets from the agent, versus full user questions labelled for the final answer.
+| Method | 42 search queries | Dev questions as asked | Dev, planner's queries | **Test** questions as asked | **Test**, planner's queries | Latency |
+|---|---|---|---|---|---|---|
+| Keyword (Postgres ts_rank) | 0.86 | 0.78 | 0.58 | 0.73 | 0.45 | 13 ms |
+| Keyword (BM25) | 0.93 | 0.68 | 0.68 | 0.73 | 0.59 | 2 ms |
+| Dense (bge-m3) | 0.93 | 0.78 | 0.72 | 0.95 | 0.45 | 47 ms |
+| Hybrid | 0.90 | 0.78 | 0.72 | 0.82 | 0.59 | 46 ms |
+| **Hybrid, one chunk per article** (used) | **0.95** | **0.78** | **0.75** | **0.82** | **0.59** | 45 ms |
+| RAG subgraph (+ LLM grading) | 0.93 | 0.78 | 0.75 | 0.86 | 0.41 | 510 ms |
 
-The LLM grading in the subgraph keeps recall and cuts the evidence passed to the answering model from 5 passages to about 2. Most misses with the planner's queries are provisions the planner leaves to the classification tool (Annex III, Article 6).
+The 42 search queries were also used to choose between retrieval variants (BM25 vs `ts_rank`, generated questions, one chunk per article), so they act as a retrieval development set; the 11 held-out test questions with retrieval labels are the independent check. On them the chosen method holds up with the questions as asked (0.82), but dense search alone does better (0.95), and the planner's queries do worse (0.59; dev 0.75). With 11 queries one query is 0.09, so these differences are within noise, but they do not confirm hybrid over dense; a larger labelled set would be needed to decide. The planner's misses are mostly provisions it leaves to the classification tool (Annex III, Article 6), which the agent then collects anyway: evidence recall end to end is 0.92 on the test set. They are kept apart from the development questions because they measure different things: one expected provision per search query, the input the retriever actually gets from the agent, versus full user questions labelled for the final answer.
+
+The LLM grading in the subgraph keeps recall about the same and cuts the evidence passed to the answering model from 5 passages to about 2.
 
 ### End-to-end
 
-`aiact eval agent --repeat 3` runs the whole agent on each question and scores every stage from the final state: triage, risk category, evidence recall (expected provisions collected from search *and* tools), citation recall, key facts and known-wrong values. A failure is attributed to a stage: with all expected evidence collected but a fact wrong, the answering model is at fault; with evidence missing, planning or retrieval is. vLLM is not deterministic under concurrent batching even at temperature 0 — two runs of identical code differed by three questions — so results are reported as mean and range over runs.
+`aiact eval agent --repeat 3` runs the whole agent on each question and scores every stage from the final state, with checks in code (no LLM judge):
 
-_Results to be added._
+| Metric | Stage | Check |
+|---|---|---|
+| Triage | `analyze` | the intent is one of the expected ones |
+| Risk category | `classify_risk` | exact match with the label |
+| Evidence recall | search and tools | expected provisions are among the collected sources |
+| Citation recall | answer | expected provisions are cited |
+| Key facts | answer | required dates, amounts and terms appear; amounts and dates are normalised ("€60 million" = "EUR 60,000,000"), terms may list alternatives |
+| Known-wrong values | answer | e.g. the pre-amendment date or the wrong fine tier does not appear |
+| **Answered fully correctly** | whole system | all key facts, no known-wrong value, right risk category |
+
+"Today" is fixed at 4 December 2026 for date questions; `scripts/reproduce_quality.sh` reruns all of this section ([how](#reproducing-the-results)). vLLM is not deterministic under concurrent batching even at temperature 0 (two runs of identical code differed by three questions), so each set is run 3 times and reported as mean and range.
+
+![End-to-end quality, dev and test](docs/figures/quality.png)
+
+| Metric, mean (min–max) of 3 runs | Dev set | Test set (held out) |
+|---|---|---|
+| Answered fully correctly | 12.0 (11–13) of 15 | 12.3 (11–13) of 15 |
+| Triage | 1.00 | 1.00 |
+| Risk category | 0.94 (0.83–1.00) | 0.80 |
+| Evidence recall | 0.96 (0.95–0.97) | 0.92 |
+| Citation recall | 0.96 (0.93–1.00) | 1.00 |
+| Key facts found | 0.88 (0.84–0.92) | 0.88 (0.81–0.94) |
+| Median latency (4 questions in parallel) | 8.9 s | 9.1 s |
+
+The held-out test set scores as well as the development set: the prompts were not fitted to the development questions. Results: [dev](docs/results/final/agent_dev_x3.md), [test](docs/results/final/agent_test_x3.md).
+
+**Hand audit of the failures.** Matching strings is precise about what an answer must contain, but it cannot tell a paraphrase or a correct contrast from an error. Every failing answer (17 of 90) was therefore read against the reference answer and the Act ([audit](docs/results/final/audit.md)):
+
+| Failing answers | Dev | Test |
+|---|---|---|
+| Real errors | 7 | 3 |
+| Correct, but an expected date the question did not ask for is missing | 1 | 1 |
+| Correct; the check was wrong (paraphrase, or a known-wrong value named as a contrast) | 1 | 4 |
+| **Correct after the audit** | **37 of 45 (82%)** | **41 of 45 (91%)** |
+
+**What goes wrong.** Of the 10 real errors, 5 are in the answer although the evidence was complete, 4 in risk classification and 1 in retrieval:
+- *Roles* (dev-04, all runs): for a chatbot bought from a vendor, the answer puts the provider's transparency duty on the deployer.
+- *Fine tiers* (dev-08, 2 of 3 runs): for an SME, the answer once applies the prohibited-practices tier and once contradicts itself, although the fine tool returned the right amount. The answering model mixes up the tiers it is shown.
+- *Exceptions* (test-11, all runs): a tool that only reformats CVs is rightly "not high-risk", but the classifier misses the Article 6(3) "narrow procedural task" exception and adds transparency duties that do not apply. Recognising *that* something is (not) high-risk is more reliable than *why*.
+- *Role change* (dev-15, 1 run): Article 25 (a deployer who changes a system's purpose becomes its provider) was not retrieved, so the answer says "deployer".
+
+**Limits of this evaluation.**
+- Only failing answers were audited. A passing answer can still be wrong in a way the checks cannot see (a negation, a wrong statement next to the right figure).
+- 15 questions per set and one annotator, who also wrote the prompts; differences of one question are within run-to-run noise.
+- No faithfulness score: whether every claim follows from the sources needs a judge. The only free judge here is the same 9B model, and as the LLM self-review in `verify` it flagged unsupported claims in nearly every answer, mostly wrongly (see [design decisions](#3-design-decisions)). Next steps would be an independent, stronger judge for answer correctness against the reference answers and for faithfulness, calibrated against this hand audit, and an isolated test of the answering step with the right provisions given.
 
 ## 5. Load test and bottleneck analysis
 
-`aiact loadtest` sends questions from all three sets (220 per configuration, fixed order) to the HTTP API with 1, 4 and 8 questions in flight, records the agent's per-step timings, and samples vLLM's metrics (requests running and waiting, KV-cache use, tokens per second). Hardware: one RTX 4090 (24 GB) for vLLM; embedder on CPU.
+`aiact loadtest` sends questions from all three sets (220 per configuration, fixed order) to the HTTP API with 1, 4 and 8 questions in flight, records the agent's per-step timings, and samples vLLM's metrics (requests running and waiting, KV-cache use, tokens per second). Hardware: one RTX 4090 (24 GB) for vLLM; embedder on CPU. `scripts/reproduce_performance.sh` reruns the final configuration ([how](#reproducing-the-results)); the two earlier ones need the LLM review switched back on (`VERIFY_LLM=true` for the API) and, for the first, MTP removed from `compose.yml`.
 
 ![Latency per configuration](docs/figures/latency.png)
 
@@ -219,12 +265,32 @@ Then open **http://localhost:8501**. The first start takes a while: vLLM downloa
 
 `ingest`, `api` and `ui` share one image ([Dockerfile](Dockerfile): Python 3.12, CPU build of torch, non-root user). The corpus snapshot and the generated search questions are part of the repository, so indexing needs neither the network for the text nor the LLM; an index built in a fresh container is identical to the one the results were measured on (same fingerprint and vectors).
 
-The evaluations run in the same image; mount a folder for the results:
+### Reproducing the results
+
+Two scripts rerun everything behind the numbers in this README, with Docker only, and print the reproduced numbers next to the committed ones:
 
 ```bash
-docker compose run --rm -v ./docs/results:/app/docs/results api aiact eval retrieval --set retrieval
-docker compose run --rm -v ./docs/results:/app/docs/results api aiact eval agent --set dev --repeat 3
+scripts/reproduce_quality.sh        # retrieval and end-to-end evaluation, dev and test (~6 min)
+scripts/reproduce_performance.sh    # load test at 1, 4, 8, 16 and 32 in flight (~40 min)
 ```
+
+Times are on one RTX 4090, after the first start. The scripts start the system if needed, write to `results/quality/` and `results/performance/` (the committed results in `docs/results/` are not touched; each folder has a `run.log`), and end with a comparison. From a run of `reproduce_quality.sh`:
+
+```
+End to end, test set: mean (min–max) over runs
+
+                                                 committed              reproduced
+  Answered fully correctly (of 15)     12.33 (11.00–13.00)     12.33 (12.00–13.00)
+  Triage                                  1.00 (1.00–1.00)        1.00 (1.00–1.00)
+  Risk category                           0.80 (0.80–0.80)        0.85 (0.75–1.00)
+  Evidence recall                         0.92 (0.92–0.92)        0.95 (0.92–1.00)
+  Citation recall                         1.00 (1.00–1.00)        1.00 (1.00–1.00)
+  Key facts found                         0.88 (0.81–0.94)        0.88 (0.88–0.88)
+```
+
+What to expect: retrieval numbers are identical (the index is reproducible, see above). End-to-end numbers vary from run to run, because vLLM is not fully deterministic under concurrent batching; they should fall within or near the committed range. Load-test latency depends on the GPU and on what else runs on it; the committed numbers are from one RTX 4090 used only for this. Options: `RUNS=1` for one end-to-end run per set; `LEVELS=1:20,4:100 HIGH_LEVELS=` for a shorter load test. The hand audit of failing answers is not automated: [docs/results/final/audit.md](docs/results/final/audit.md) shows how the committed failures were judged.
+
+Single evaluations run in the same image, e.g. `docker compose run --rm api aiact eval agent --set test`.
 
 ### Locally (for development)
 
@@ -277,6 +343,7 @@ src/aiact/
   eval/      retrieval and end-to-end evaluations
   loadtest/  load test
 eval/        question sets (dev, test, retrieval) and frozen planner queries
+scripts/     reproduce the results, build the figures
 docs/        design, decisions log, results, figures
 tests/       unit tests
 ```
