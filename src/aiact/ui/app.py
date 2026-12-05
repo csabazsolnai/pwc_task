@@ -100,7 +100,11 @@ def render_details(final: dict) -> None:
             ]
             st.markdown(f"**{p['ref']} — {p['title']}**  \n:gray[{' · '.join(badges)}]")
             if p["matched"]:
-                st.caption("Matched: " + ", ".join(p["matched"]) + " (quoted below)")
+                st.caption(
+                    "Quoted: the part of the article that matched the search ("
+                    + ", ".join(p["matched"])
+                    + "); the rest is shown for context."
+                )
             st.markdown(render_passage_text(p["text"]))
             st.divider()
     if final.get("tools"):
